@@ -43,5 +43,8 @@
     "@types/node": "^26.6.6",
     "electron": "^45.3.3",
     "typescript": "^7.0.2"
+  },
+  "allowScripts": {
+    "epoll@4.0.2": true
   }
 }

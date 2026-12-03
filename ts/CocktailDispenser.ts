@@ -27,14 +27,14 @@ export class CocktailDispenser {
 		{ pumpNo: 2, relaisNumber: 2, gpioNumber: 3, pinNumber: 5 },
 		{ pumpNo: 3, relaisNumber: 3, gpioNumber: 4, pinNumber: 7 },
 		{ pumpNo: 4, relaisNumber: 4, gpioNumber: 17, pinNumber: 11 },
-		{ pumpNo: 5, relaisNumber: 5, gpioNumber: 18, pinNumber: 5 },
-		{ pumpNo: 6, relaisNumber: 6, gpioNumber: 27, pinNumber: 13 },
-		{ pumpNo: 7, relaisNumber: 16, gpioNumber: 21, pinNumber: 40 },
-		{ pumpNo: 8, relaisNumber: 15, gpioNumber: 20, pinNumber: 38 },
-		{ pumpNo: 9, relaisNumber: 13, gpioNumber: 26, pinNumber: 37 },
-		{ pumpNo: 10, relaisNumber: 14, gpioNumber: 16, pinNumber: 36 },
-        { pumpNo: 11, relaisNumber: 12, gpioNumber: 13, pinNumber: 33 },
-        { pumpNo: 12, relaisNumber: 11, gpioNumber: 19, pinNumber: 33 }];
+		{ pumpNo: 5, relaisNumber: 5, gpioNumber: 27, pinNumber: 5 },
+		{ pumpNo: 6, relaisNumber: 6, gpioNumber: 22, pinNumber: 13 },
+		{ pumpNo: 7, relaisNumber: 16, gpioNumber: 10, pinNumber: 40 },
+		{ pumpNo: 8, relaisNumber: 15, gpioNumber: 9, pinNumber: 38 },
+		{ pumpNo: 9, relaisNumber: 13, gpioNumber: 11, pinNumber: 37 },
+		{ pumpNo: 10, relaisNumber: 14, gpioNumber: 0, pinNumber: 36 },
+        { pumpNo: 11, relaisNumber: 12, gpioNumber: 5, pinNumber: 33 },
+        { pumpNo: 12, relaisNumber: 11, gpioNumber: 6, pinNumber: 33 }];
 	// wiring between raspi and motor controller
 	motorGpioMap: { motorNo: number, gpioNumber1: number, pinNumber1: number, gpioNumber2: number, pinNumber2: number }[] = [
 		{ motorNo: 1, gpioNumber1: 10, pinNumber1: 19, gpioNumber2: 9, pinNumber2: 21 }];
