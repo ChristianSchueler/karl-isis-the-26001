@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Karl-Isis with UI
+Exec=/home/karl-isis/karl-isis-the-26001/deploy/startui.sh
+Terminal=false
