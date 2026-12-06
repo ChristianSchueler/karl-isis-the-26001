@@ -278,7 +278,11 @@ export class OpenRouterCocktailBot {
                 if (global.debug) console.log(util.inspect(completion));
 
                 // make sure to tell gtp (in the next run) about the whole conversion, also the response
-                this.messages.push(result);
+                // only role and content, no provider specific extra fields like reasoning
+                this.messages.push({
+                    role: "assistant",
+                    content: result.content
+                });
             }
             
             console.log("result:", result);
