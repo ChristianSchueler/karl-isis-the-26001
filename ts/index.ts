@@ -21,6 +21,7 @@ import { CocktailDispenser } from './CocktailDispenser.js';
 import { CocktailRecipe } from './CocktailRecipe.js';
 import { CocktailButtons } from './CocktailButtons.js';
 import { sleep } from './sleep.js';
+import { loadConfig } from './Config.js';
 
 // make debug a global variable
 declare global {
@@ -190,14 +191,11 @@ async function main() {
 	console.log("Karl-Isis the 26001 (c) 2022 - 2026 by Christian Schüler. Welcome.");
 	console.log("Press Ctrl-C to exit.");
 
-	dotenv.config();	// move ENV variables from .env into NodeJS environment
+	dotenv.config();	// move ENV variables from .env into NodeJS environment (secrets only)
 
-	// set to true or any other value to activate it. leave it out or set to false to deactivate it
-	if (process.env.DEBUG) {
-		if (process.env.DEBUG == "false") global.debug = false;
-		else global.debug = true;
-	}
-	else global.debug = false;
+	const config = loadConfig();	// all other settings come from config.json
+
+	global.debug = config.debug;
 
 	// gracefully stop if OpenAI API key not provided and help developer fix it
 	if (process.env.OPENAI_API_KEY == undefined) {
@@ -205,16 +203,16 @@ async function main() {
 		process.exit(1);
 	}
 
-	// get some ENV settings
-	let fullscreen = process.env.FULLSCREEN?.toLowerCase() == "true";
+	// get settings from config.json
+	let fullscreen = config.ui.fullscreen;
 	let buttonMinHoldDuration_ms = Number(process.env.BUTTON_MIN_HOLD_DURATION_MS) ?? 100;
-	let openAiModel = process.env.OPENAI_MODEL ?? "gpt-3.5-turbo-1106";
-	let devtools = process.env.DEVTOOLS?.toLowerCase() == "true";
-	let recipeDisplayDuration_ms: number = Number(process.env.RECIPE_DISPLAY_DURATION_MS) ?? 20000;
-	let aiSystem: OpenAICocktailBot.AISystem = (<any>OpenAICocktailBot.AISystem)[(process.env.AI_SYSTEM ?? "ChatGpt2024")];
-	let openAiQueryDuration_ms = Number(process.env.OPENAI_MIN_QUERY_DURATION_MS) ?? 5000;
-	 
-	console.log("Options from ENV or .ENV file:");
+	let openAiModel = config.ai.model;
+	let devtools = config.ui.devtools;
+	let recipeDisplayDuration_ms: number = config.ui.recipeDisplayDuration_ms;
+	let aiSystem: OpenAICocktailBot.AISystem = (<any>OpenAICocktailBot.AISystem)[config.ai.aiSystem];
+	let openAiQueryDuration_ms = config.ai.minQueryDuration_ms;
+
+	console.log("Options from config.json:");
 	console.log("fullscreen:", fullscreen);
 	console.log("buttonMinHoldDuration_ms:", buttonMinHoldDuration_ms);
 	console.log("openAiModel:", openAiModel);
@@ -245,7 +243,7 @@ async function main() {
 	let bot = new OpenAICocktailBot.OpenAICocktailBot("alcohol", ingredients, aiSystem, { 
 		apiKey: process.env.OPENAI_API_KEY, 
 		organization: process.env.OPENAI_ORGANIZATION, 
-		model: openAiModel		// from .ENV 
+		model: openAiModel		// from config.json
 	});
 
 	// AI cocktail

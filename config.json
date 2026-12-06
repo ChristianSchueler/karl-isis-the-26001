@@ -1,0 +1,13 @@
+{
+	"debug": false,
+	"ui": {
+		"fullscreen": false,
+		"devtools": false,
+		"recipeDisplayDuration_ms": 20000
+	},
+	"ai": {
+		"model": "gpt-3.5-turbo-1106",
+		"aiSystem": "ChatGpt2024",
+		"minQueryDuration_ms": 5000
+	}
+}
