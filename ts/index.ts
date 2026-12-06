@@ -20,7 +20,7 @@ import { CocktailDispenser } from './CocktailDispenser.js';
 import { CocktailRecipe } from './CocktailRecipe.js';
 import { CocktailButtons } from './CocktailButtons.js';
 import { sleep } from './sleep.js';
-import { loadConfig } from './Config.js';
+import { loadConfig, AIModel } from './Config.js';
 
 // make debug a global variable
 declare global {
@@ -78,7 +78,7 @@ async function AICocktail(buttons: CocktailButtons, server: KarlIsisServer, cock
 	buttons.enabled = false;		// disable buttons again to prevent pressing again
 
 	// move to ChatGPT waiting screen
-	server.showScreen("screen2");
+	server.showScreen("screen3");
 
 	await buttons.ledsOff();		// turn off the lights
 	buttons.ledBlinkContinuous(1, 100);		// dont await...
@@ -98,7 +98,7 @@ async function AICocktail(buttons: CocktailButtons, server: KarlIsisServer, cock
 	server.setRecipe(recipe, CocktailRecipe.ingredientNamesList(cocktailDispenser));
 
 	// move to dispensing screen
-	server.showScreen("screen3");
+	server.showScreen("screen4");
 
 	// et voilà
 	await cocktailDispenser.dispenseRecipe(recipe); 
@@ -108,7 +108,7 @@ async function AICocktail(buttons: CocktailButtons, server: KarlIsisServer, cock
 	await buttons.ledsOff();
 
 	// move to enjoy screen
-	server.showScreen("screen4");
+	server.showScreen("screen5");
 
 	console.log('Dispensing finished.');
 	
@@ -135,7 +135,7 @@ async function RandomCocktail(alcohol: boolean, buttons: CocktailButtons, server
 	buttons.enabled = false;		// disable buttons again to prevent pressing again
 
 	// move to random cocktail waiting screen
-	server.showScreen("screen2a");
+	server.showScreen("screen3a");
 
 	await buttons.ledsOff();		// turn off the lights
 	buttons.ledBlinkContinuous(1, 100);		// dont await...
@@ -151,7 +151,7 @@ async function RandomCocktail(alcohol: boolean, buttons: CocktailButtons, server
 	server.setRecipe(recipe, CocktailRecipe.ingredientNamesList(cocktailDispenser));
 
 	// move to dispensing screen
-	server.showScreen("screen3");
+	server.showScreen("screen4");
 
 	// et voilà
 	await cocktailDispenser.dispenseRecipe(recipe);
@@ -161,7 +161,7 @@ async function RandomCocktail(alcohol: boolean, buttons: CocktailButtons, server
 	await buttons.ledsOff();
 
 	// move to enjoy screen
-	server.showScreen("screen4");
+	server.showScreen("screen5");
 
 	console.log('Dispensing finished.');
 	
@@ -226,6 +226,26 @@ async function main() {
 
 	// create the server, hosting the html app
 	let server = new KarlIsisServer(config.ai.models);
+
+	// AI model selected in UI: remember it and move on to alcohol strength selection
+	let selectedModel: AIModel | undefined = undefined;
+	server.onModelSelected = (modelKey: string) => {
+		selectedModel = config.ai.models.find((m) => m.key == modelKey);
+
+		if (!selectedModel) {
+			console.log("Unknown AI model selected:", modelKey);
+			return;
+		}
+
+		console.log("AI model selected:", selectedModel.name, selectedModel.model);
+		server.showScreen("screen2");
+	};
+
+	// back button in UI: currently only on screen2, back to AI model selection
+	server.onBack = () => {
+		console.log("Back to AI model selection.");
+		server.showScreen("screen1");
+	};
 	await server.start();
 	// TODO: problem here, socket might not already connected!
 	// hint: when server has started, socket get's connected and moves automatically to "screen1"

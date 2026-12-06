@@ -91,18 +91,18 @@ html, body {
 	display:inline;
 }
 
-/* ----- screen 1: AI model selection -----
+/* ----- choice screens: screen 1 (AI model) and screen 2 (alcohol strength) -----
    content area is 1920 x 840 px (unscaled). 10" touchscreen: 1 px is about 0.11 mm,
-   so a model button (435 x 305 px) is about 48 x 34 mm.
+   so a choice button (435 x 305 px) is about 48 x 34 mm.
    4 buttons per row, 2 rows visible. fewer models: fewer buttons, same size, centered.
    more models: list overflows and can be scrolled by touch (emergency solution only). */
 
-.content .screen1 {
+.content .choice-screen {
 	position: absolute;
 	inset: 0;
 }
 
-.content .screen1 .model-list {
+.content .choice-screen .choice-list {
 	position: absolute;
 	top: 30px;
 	left: 30px;
@@ -111,14 +111,14 @@ html, body {
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;
-	align-content: flex-start;
+	align-content: safe center;			/* vertically centered, 'safe': overflow still scrolls from the top */
 	gap: 30px;
-	overflow-y: auto;						/* more than 8 models: scroll */
+	overflow-y: auto;						/* more than 8 options: scroll */
 	scrollbar-width: none;					/* hide scrollbar, keeps 4 buttons per row */
 	touch-action: pan-y;
 }
 
-.content .screen1 .model-button {
+.content .choice-screen .choice-button {
 	position: relative;
 	box-sizing: border-box;
 	flex: 0 0 435px;
@@ -133,18 +133,18 @@ html, body {
 	border: 5px solid rgb(130, 130, 130);
 	border-radius: 24px;
 	color: white;
-	transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+	transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.1s, filter 0.1s;
 }
 
-/* selected model: highlighted */
-.content .screen1 .model-button:has(input:checked) {
+/* selected option: highlighted */
+.content .choice-screen .choice-button:has(input:checked) {
 	background-color: rgb(45, 70, 20);
 	border-color: greenyellow;
 	box-shadow: 0 0 24px greenyellow;
 }
 
 /* the radio button itself is invisible, the whole button shows the selection */
-.content .screen1 .model-button input[type="radio"] {
+.content .choice-screen .choice-button input[type="radio"] {
 	position: absolute;
 	opacity: 0;
 	width: 0;
@@ -153,27 +153,27 @@ html, body {
 	pointer-events: none;
 }
 
-.content .screen1 .model-logo {
+.content .choice-screen .choice-logo {
 	height: 130px;
 	max-width: 300px;
 	object-fit: contain;
 }
 
-.content .screen1 .model-name {
+.content .choice-screen .choice-name {
 	margin-top: 22px;						/* some space between logo and text */
 	font-size: 32px;
 	font-weight: bold;
 	line-height: 1.05;						/* long names may use 2 lines */
 }
 
-.content .screen1 .model-description {
+.content .choice-screen .choice-description {
 	margin-top: 8px;
 	font-size: 26px;
 	line-height: 1.25;
 	color: rgb(220, 220, 220);
 }
 
-.content .screen1 .continue-button {
+.content .choice-screen .continue-button {
 	position: absolute;
 	right: 30px;
 	bottom: 30px;
@@ -187,61 +187,73 @@ html, body {
 	font-size: 48px;
 	font-weight: bold;
 	cursor: none;
-	transition: opacity 0.2s;
+	transition: opacity 0.2s, transform 0.1s, filter 0.1s;
 }
 
-/* no model selected yet: continue button dimmed */
-.content .screen1:not(:has(input:checked)) .continue-button {
+/* back button: bottom left, less prominent than continue */
+.content .choice-screen .back-button {
+	position: absolute;
+	left: 30px;
+	bottom: 30px;
+	width: 420px;
+	height: 110px;
+	box-sizing: border-box;
+	border: 5px solid rgb(130, 130, 130);
+	border-radius: 24px;
+	background-color: rgb(60, 60, 60);
+	color: white;
+	font-family: inherit;
+	font-size: 48px;
+	font-weight: bold;
+	cursor: none;
+	transition: transform 0.1s, filter 0.1s;
+}
+
+/* same arrow as continue, mirrored */
+.content .choice-screen .back-button .arrow-back {
+	display: inline-block;
+	transform: scaleX(-1);
+}
+
+/* pressed: buttons shrink a little and get darker */
+.content .choice-screen .choice-button:active,
+.content .choice-screen .back-button:active,
+.content .choice-screen:has(input:checked) .continue-button:active {
+	transform: scale(0.95);
+	filter: brightness(0.8);
+}
+
+/* nothing selected yet: continue button dimmed */
+.content .choice-screen:not(:has(input:checked)) .continue-button {
 	opacity: 0.35;
 }
 
-/* ----- screen 2 + 2a ----- */
-.content .screen2 {
+/* ----- screen 3 + 3a ----- */
+.content .screen3 {
 	height: 100%;
 }
 
-.content .screen2 .logo, .content .screen2a .logo {
+.content .screen3 .logo, .content .screen3a .logo {
 	position: absolute;
 	top: 25%;
 	left: 10%;
 	width: 20%;
 }
 
-.content .screen2 h1, .content .screen2a h1 {
+.content .screen3 h1, .content .screen3a h1 {
 	position: absolute;
 	top: 36%;
 	left: 35%;
 	text-align: left;
 }
 
-/* ----- screen 3 ----- */
+/* ----- screen 4 ----- */
 
-.content .screen3 .drink-status {
+.content .screen4 .drink-status {
 	position: absolute;
 	top: 0%;
 	left: 8%;
 	width: 30%;
-}
-
-.content .screen3 h1 {
-	position: absolute;
-	top: 5%;
-	left: 35%;
-	text-align: left;
-}
-
-/* ----- screen 4 ----- */
-
-.content .screen4 .logo-wrapper{
-	perspective: 2000px; 
-	padding-top: 35%;
-}
-
-.content .screen4 .logo {
-	position: absolute;
-	top: 20%;
-	left: 8%;
-	width: 20%;
 }
 
 .content .screen4 h1 {
@@ -251,7 +263,28 @@ html, body {
 	text-align: left;
 }
 
-.content .screen4 .cocktail-name, .content .screen3 .cocktail-name {
+/* ----- screen 5 ----- */
+
+.content .screen5 .logo-wrapper{
+	perspective: 2000px; 
+	padding-top: 35%;
+}
+
+.content .screen5 .logo {
+	position: absolute;
+	top: 20%;
+	left: 8%;
+	width: 20%;
+}
+
+.content .screen5 h1 {
+	position: absolute;
+	top: 5%;
+	left: 35%;
+	text-align: left;
+}
+
+.content .screen5 .cocktail-name, .content .screen4 .cocktail-name {
 	position: absolute;
 	top: 20%;
 	left: 35%;
@@ -266,7 +299,7 @@ html, body {
     3px -3px 0 #000;
 }
 
-.content .screen4 .cocktail-recipe, .content .screen3 .cocktail-recipe {
+.content .screen5 .cocktail-recipe, .content .screen4 .cocktail-recipe {
 	position: absolute;
 	top: 40%;
 	left: 40%;
@@ -278,7 +311,7 @@ html, body {
     flex-wrap: wrap;
 }
 
-.content .screen4 .cocktail-recipe li, .content .screen3 .cocktail-recipe li {
+.content .screen5 .cocktail-recipe li, .content .screen4 .cocktail-recipe li {
 	color: greenyellow;
 	font-size: 300%;	
 }

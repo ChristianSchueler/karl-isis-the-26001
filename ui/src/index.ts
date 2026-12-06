@@ -27,8 +27,8 @@ socket.on("connect", () => {
 socket.on("setRecipe", ( recipe: ICocktailRecipe, ingredientNames: string[]) => { 
   console.log("Karl-Isis: socket.io setRecipe cocktail recipe received: ", recipe, ingredientNames);
 
-  app.setRecipe(recipe, ingredientNames, "screen3");
   app.setRecipe(recipe, ingredientNames, "screen4");
+  app.setRecipe(recipe, ingredientNames, "screen5");
 });
 
 // we recieved the selectable AI models from the server via socket.io
@@ -59,6 +59,30 @@ export class Application {
     this.socket = socket;
 
     new ScaleToFitWindow("#screen"); 
+
+    this.installContinueButtons();
+  }
+
+  // continue buttons: tell the server what was selected, the server decides which screen comes next
+  installContinueButtons() {
+
+    // screen1: AI model selected
+    document.querySelector(".content .screen1 .continue-button")!.addEventListener("click", () => {
+      const selected = document.querySelector<HTMLInputElement>('.content .screen1 input[name="model"]:checked');
+      if (!selected) return;      // nothing selected yet
+
+      console.log("Karl-Isis: model selected:", selected.value);
+      this.socket.emit("modelSelected", selected.value);
+    });
+
+    // screen2: back to AI model selection
+    document.querySelector(".content .screen2 .back-button")!.addEventListener("click", () => {
+      console.log("Karl-Isis: back");
+      this.socket.emit("back");
+    });
+
+    // screen2: alcohol strength selected
+    // TODO: next step
   }
 
   // explicitely set config values
@@ -89,13 +113,13 @@ export class Application {
   // create one radio button per AI model on screen1. no model is selected by default
   setModels(models: AIModel[]) {
 
-    const modelList = document.querySelector(".content .screen1 .model-list")!;
+    const modelList = document.querySelector(".content .screen1 .choice-list")!;
     modelList.innerHTML = "";
 
     for (const model of models) {
 
       const button = document.createElement("label");
-      button.className = "model-button";
+      button.className = "choice-button";
 
       const radio = document.createElement("input");
       radio.type = "radio";
@@ -103,17 +127,17 @@ export class Application {
       radio.value = model.key;
 
       const logo = document.createElement("img");
-      logo.className = "model-logo";
+      logo.className = "choice-logo";
       logo.src = model.logo;
       logo.alt = "";
       logo.onerror = () => { logo.style.visibility = "hidden"; };   // logo file missing: keep space, hide broken image
 
       const name = document.createElement("span");
-      name.className = "model-name";
+      name.className = "choice-name";
       name.textContent = model.name;
 
       const description = document.createElement("span");
-      description.className = "model-description";
+      description.className = "choice-description";
       description.textContent = model.description;
 
       button.append(radio, logo, name, description);
@@ -124,7 +148,7 @@ export class Application {
   showScreen(screen: string) {
     console.log("Showing screen '" + screen + "'...");
 
-    const allScreens = document.querySelectorAll(".screen1, .screen2, .screen2a, .screen3, .screen4");
+    const allScreens = document.querySelectorAll(".screen1, .screen2, .screen3, .screen3a, .screen4, .screen5");
     const screenDoc = document.getElementsByClassName(screen)[0];
 
     // make new screen visible first
@@ -165,10 +189,10 @@ export class Application {
     console.log("Animation...");
 
     // reotare logos
-    gsap.to(".content .screen2 .logo, .content .screen2a .logo", {rotation: 360, transformOrigin: "center", ease: "none", duration: 3, repeat: -1});
+    gsap.to(".content .screen3 .logo, .content .screen3a .logo", {rotation: 360, transformOrigin: "center", ease: "none", duration: 3, repeat: -1});
 
     // rotate heard around y
-    gsap.to(".content .screen4 .logo", { rotationY: 360, transformOrigin: "center", ease: "none", duration: 3, repeat: -1});
+    gsap.to(".content .screen5 .logo", { rotationY: 360, transformOrigin: "center", ease: "none", duration: 3, repeat: -1});
 
     // start drink fill animation
     gsap

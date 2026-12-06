@@ -22,6 +22,9 @@ export interface ServerToClientEvents {
     // gameWon: () => void;                            // signal game won
     // squatDown: () => void;                          // squat down
     // squatUp: () => void;                            // squat up
+
+    modelSelected: (modelKey: string) => void;          // user selected an AI model on screen1 and pressed continue
+    back: () => void;                                   // user pressed back button
   }
   
   export interface InterServerEvents {

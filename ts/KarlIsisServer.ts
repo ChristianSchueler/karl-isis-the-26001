@@ -15,6 +15,8 @@ export class KarlIsisServer {
     // public onGameWon?: () => void;                              // overwrite this to catch game won events
     // public onSquatDown?: () => void;
     // public onSquatUp?: () => void;
+    public onModelSelected?: (modelKey: string) => void;          // overwrite this to catch model selection from UI
+    public onBack?: () => void;                                     // overwrite this to catch back button from UI
     // squatBotConfig: SocketIOInterfaces.SquatBotConfig;          // config values ready from .env
 
     server: any;
@@ -117,6 +119,20 @@ export class KarlIsisServer {
 
             // post config values to app
             // socket.emit("setConfig", this.squatBotConfig);
+
+            // user selected an AI model in the UI
+            socket.on("modelSelected", (modelKey: string) => {
+                console.log("socket: modelSelected", modelKey);
+
+                if (this.onModelSelected) this.onModelSelected(modelKey);       // execute event handler
+            });
+
+            // user pressed back button in the UI
+            socket.on("back", () => {
+                console.log("socket: back");
+
+                if (this.onBack) this.onBack();       // execute event handler
+            });
 
             // send selectable AI models to UI
             socket.emit("setModels", this.models);

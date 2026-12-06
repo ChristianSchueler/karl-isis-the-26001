@@ -24,23 +24,46 @@
             </div>
 
             <div class="content area">
-                <div class="screen1 invisible">
+                <div class="screen1 choice-screen invisible">
                     <!-- AI model buttons (radio buttons), created from config.json, see Application.setModels() -->
-                    <div class="model-list"></div>
+                    <div class="choice-list"></div>
                     <button class="continue-button" type="button">continue &#10140;</button>
                 </div>
 
-                <div class="screen2 invisible">
+                <div class="screen2 choice-screen invisible">
+                    <!-- alcohol strength buttons (radio buttons) -->
+                    <div class="choice-list">
+                        <label class="choice-button">
+                            <input type="radio" name="strength" value="none"/>
+                            <img class="choice-logo" src="./assets/strength-none.svg" alt=""/>
+                            <span class="choice-name">no alcohol</span>
+                        </label>
+                        <label class="choice-button">
+                            <input type="radio" name="strength" value="regular"/>
+                            <img class="choice-logo" src="./assets/strength-regular.svg" alt=""/>
+                            <span class="choice-name">regular</span>
+                        </label>
+                        <label class="choice-button">
+                            <input type="radio" name="strength" value="strong"/>
+                            <img class="choice-logo" src="./assets/strength-strong.svg" alt=""/>
+                            <span class="choice-name">strong</span>
+                        </label>
+                    </div>
+                    <button class="back-button" type="button"><span class="arrow-back">&#10140;</span> back</button>
+                    <button class="continue-button" type="button">continue &#10140;</button>
+                </div>
+
+                <div class="screen3 invisible">
                     <img class="logo" src="./assets/openai-2-white.svg"/>
                     <h1>ChatGPT is inventing your cocktail...</h1>
                 </div>
 
-                <div class="screen2a invisible">
+                <div class="screen3a invisible">
                     <img class="logo" src="./assets/non-alcoholic-drink-white.png"/>
                     <h1>Inventing random cocktail ...</h1>
                 </div>
 
-                <div class="screen3 invisible">
+                <div class="screen4 invisible">
                     <svg class="drink-status" fill="#000000" height="800px" width="800px" version="1.1" id="Layer_1"
                         viewBox="0 0 470.4 470.4" xml:space="preserve" sodipodi:docname="cocktail-drink2-white.svg"
                         inkscape:version="1.3.2 (091e20e, 2023-11-25, custom)" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
@@ -83,7 +106,7 @@
                     </ul>
                 </div>
 
-                <div class="screen4 invisible">
+                <div class="screen5 invisible">
                     <div class="logo-wrapper">
                         <img class="logo" src="./assets/heart-red-text.png"/>
                     </div>
