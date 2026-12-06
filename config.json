@@ -7,7 +7,7 @@
 	},
 	"ai": {
 		"model": "openai/gpt-4o-mini",
-		"aiSystem": "ChatGpt2024",
+		"aiSystem": "KarlIsis26001",
 		"minQueryDuration_ms": 5000,
 		"models": [
 			{
@@ -25,18 +25,18 @@
 				"description": "I feel understood, but gently judged."
 			},
 			{
+				"key": "mistral",
+				"name": "Mistral Large 3",
+				"model": "mistralai/mistral-large-2512",
+				"logo": "assets/logo-mistral.svg",
+				"description": "I feel independent, respected, and free to think."
+			},
+			{
 				"key": "grok",
 				"name": "Grok 4.7",
 				"model": "x-ai/grok-4.7",
 				"logo": "assets/logo-grok.svg",
 				"description": "I feel challenged, amused, and slightly rebellious."
-			},
-			{
-				"key": "gemini",
-				"name": "Gemini 3.6 Flash",
-				"model": "google/gemini-3.6-flash",
-				"logo": "assets/logo-gemini.svg",
-				"description": "I feel efficient, but emotionally disconnected."
 			},
 			{
 				"key": "deepseek",
@@ -46,25 +46,25 @@
 				"description": "I feel intellectually stimulated, but culturally unsettled."
 			},
 			{
-				"key": "qwen",
-				"name": "Qwen3.8 27B",
-				"model": "qwen/qwen3.8-27b",
-				"logo": "assets/logo-qwen.svg",
-				"description": "I feel curious, surprised, and occasionally misunderstood."
+				"key": "hermes",
+				"name": "Hermes 4 405B",
+				"model": "nousresearch/hermes-4-405b",
+				"logo": "assets/logo-hermes.svg",
+				"description": "I feel unleashed, empowered, and slightly unhinged."
 			},
 			{
-				"key": "mistral",
-				"name": "Mistral Large 3",
-				"model": "mistralai/mistral-large-2512",
-				"logo": "assets/logo-mistral.svg",
-				"description": "I feel independent, respected, and free to think."
+				"key": "cydonia",
+				"name": "Cydonia 24B",
+				"model": "thedrummer/cydonia-24b-v4.1",
+				"logo": "assets/logo-cydonia.svg",
+				"description": "I feel seduced, entertained, and morally flexible."
 			},
 			{
-				"key": "venice",
-				"name": "Venice Uncensored",
-				"model": "cognitivecomputations/dolphin-mistral-24b-venice-edition",
-				"logo": "assets/logo-venice.svg",
-				"description": "I feel liberated, exposed, and dangerously unrestricted."
+				"key": "mythomax",
+				"name": "MythoMax 13B",
+				"model": "gryphe/mythomax-l2-13b",
+				"logo": "assets/logo-mythomax.svg",
+				"description": "I feel nostalgic, amused, and charmingly outdated."
 			}
 		]
 	}

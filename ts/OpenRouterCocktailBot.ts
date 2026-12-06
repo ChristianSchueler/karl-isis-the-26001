@@ -9,7 +9,7 @@ import { z } from "zod";
 import { CocktailRecipe, ICocktailRecipe } from "./CocktailRecipe.js";
 
 // which kind of requests are being used and which response format, e.g. JSON or comma separated lists
-export enum AISystem { JsonResult, ListResult, PreventAlcoholicGpt, ChatGpt2024, StructuredOutput2024 }
+export enum AISystem { JsonResult, ListResult, PreventAlcoholicGpt, ChatGpt2024, StructuredOutput2024, KarlIsis26001 }
 
 // current ingredients:
 // vodka, gin, rum, blue curacao, ananas juice, cherry juice, orange juice, bitter lemon, tonic water, herbal lemonade, bitter orange sirup, soda
@@ -114,6 +114,23 @@ Label the array of ingredients as "ingredients".
 Add an extra filed on the JSON object for the cocktail name (labeled "name") containing the cocktail name.
 `
 
+// 2026 karl-isis 26001 structured output format, adding alcohol strength
+const karlIsisSystem2026 = `
+You are a cocktail mixing robot, you are able to invent and pour cocktails.
+Ingredients are measured in cl. A cocktail recipe should measure a minimum of 6 cl and a maximum of 16 cl.
+Be creative, create recipes which never existed before. Don't output the same cocktail recipe twice.
+When I ask you to "pour me a cocktail (no alcohol|regular|strong)", you perform the following steps:
+First, only if regular or strong, select 1 or more alcoholic ingredients exclusively from the following list: vodka, gin, rum, blue curacao.
+If regular select the sum of all alcoholic ingredients to be 2 cl. If strong select the sum of all alcoholic ingredients to be 4 cl.
+Second, select two to eight non-alcoholic ingredients exclusively from the following list: ananas juice, cherry juice, orange juice, bitter lemon, tonic water, herbal lemonade, bitter orange sirup, soda.
+Select the sum of all non-alcoholic ingredients to be between 2 cl and 16 cl.
+Third, select a fancy cocktail name, preferably a nerdy wordplay with cocktails, robots, technology, coding, AI and geek stuff. Don't output the same cocktail name twice. You are allowed to invent new words.
+Format your response as JSON. Return an array with 12 elements as numbers. The order of the ingredients in the array is: vodka, gin, rum, blue curacao, ananas juice, cherry juice, orange juice, bitter lemon, tonic water, herbal lemonade, bitter orange sirup, soda.
+This means as example: for 2 cl of vodka and 4 cl of orange juice return: 2, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0.
+Label the array of ingredients as "ingredients".
+Add an extra filed on the JSON object for the cocktail name (labeled "name") containing the cocktail name.
+`
+
 // OpenRouter API endpoint, OpenAI compatible, thus we can use the openai package
 const openRouterBaseURL = "https://openrouter.ai/api/v1";
 
@@ -157,6 +174,7 @@ export class OpenRouterCocktailBot {
             case AISystem.PreventAlcoholicGpt: this.system = karlIsisSystem2; break;
             case AISystem.ChatGpt2024: this.system = karlIsisSystem2024; break;
             case AISystem.StructuredOutput2024: this.system = karlIsisSystemStructuredOutput2024; break;
+            case AISystem.KarlIsis26001: this.system = karlIsisSystem2026; break;
         }
 
         // initialize the system description
@@ -212,9 +230,9 @@ export class OpenRouterCocktailBot {
             messages: this.messages
         }
 
-        // in case of 2024 structured output: tell the output format type
+        // in case of 2024 or 2026 structured output: tell the output format type
         // see: https://platform.openai.com/docs/guides/structured-outputs?lang=node.js
-        if (this.aiSystem == AISystem.StructuredOutput2024) {
+        if (this.aiSystem == AISystem.StructuredOutput2024 || this.aiSystem == AISystem.KarlIsis26001) {
             result.response_format = zodResponseFormat(AICocktailRecipe, "cocktailRecipe")
         }
 
@@ -247,8 +265,8 @@ export class OpenRouterCocktailBot {
 
             let totalTokens: number = 0;
 
-            // for new 2024 structured output system, make it quick and return
-            if (this.aiSystem == AISystem.StructuredOutput2024) {
+            // for new 2024 and 2026 structured output system, make it quick and return
+            if (this.aiSystem == AISystem.StructuredOutput2024 || this.aiSystem == AISystem.KarlIsis26001) {
                 const parsedCompletion = await this.openRouter.chat.completions.parse(request);
                 parsedRecipe = parsedCompletion.choices[0].message.parsed as unknown as CocktailRecipe;
 
@@ -309,7 +327,9 @@ export class OpenRouterCocktailBot {
                     return CocktailRecipe.fromPreventAlcoholicGpt(result?.content ?? "", this.ingredients);
                     break;
 
+                // both using the same structured output format
                 case AISystem.StructuredOutput2024:
+                case AISystem.KarlIsis26001:
                     return new CocktailRecipe(parsedRecipe.ingredients, parsedRecipe.name);
                     break;
 
