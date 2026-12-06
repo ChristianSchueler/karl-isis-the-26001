@@ -3,7 +3,7 @@
 
 // References
 // - Author: https://christianschueler.at/
-// - GitHub Repo: https://github.com/ChristianSchueler/karl-isis-the-25001
+// - GitHub Repo: https://github.com/ChristianSchueler/karl-isis-the-26001
 // -- based on: https://github.com/ChristianSchueler/karl-isis-the-25001
 // - Project description: https://christianschueler.at/technologie/karl-isis-der-250100-ki-cocktail-bot/
 
@@ -187,7 +187,7 @@ async function main() {
     	fs.mkdirSync(logDir);
 	}
 	
-	console.log("Karl-Isis the 25001 (c) 2022 - 2023 by Christian Schüler. Welcome.");
+	console.log("Karl-Isis the 26001 (c) 2022 - 2026 by Christian Schüler. Welcome.");
 	console.log("Press Ctrl-C to exit.");
 
 	dotenv.config();	// move ENV variables from .env into NodeJS environment
@@ -276,7 +276,7 @@ async function main() {
 	process.stdin.on('keypress', async (key, data) => {
 		// check for abort Ctrl-C
 		if (data.ctrl && data.name === 'c') {
-			console.log("Exiting Karl-Isis the 25001. Have a nice day, bye-bye.");
+			console.log("Exiting Karl-Isis the 26001. Have a nice day, bye-bye.");
 			process.exit();
 		}
 		
@@ -329,7 +329,7 @@ async function main() {
 		await app.whenReady();		// wait until electron window is open
 
 		var mainWindow: Electron.BrowserWindow = new BrowserWindow({
-			title: "Karl-Isis the 25001",
+			title: "Karl-Isis the 26001",
 			show: false,
 			fullscreen: fullscreen,
 			kiosk: fullscreen,

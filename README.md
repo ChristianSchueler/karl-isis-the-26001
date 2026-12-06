@@ -1,11 +1,11 @@
-# Karl-Isis the 25001 - AI powered cocktail bot
-Source code for Cocktail Robot for Roboexotica 2023, see  [christianschueler.at/technologie/karl-isis-der-250100-ki-cocktail-bot/](https://christianschueler.at/technologie/karl-isis-der-250100-ki-cocktail-bot/)
+# Karl-Isis the 26001 - AI powered cocktail bot
+Source code for Cocktail Robot for Roboexotica 2023, 2024, 2026 see  [christianschueler.at/technologie/karl-isis-der-250100-ki-cocktail-bot/](https://christianschueler.at/technologie/karl-isis-der-250100-ki-cocktail-bot/)
 
 (c) 2023-2026 Christian Schüler, [christianschueler.at](http://christianschueler.at/)
 
-Using TypeScript, Electron, Google Media Pipe (vision), Socket.IO, onoff and of course OpenAI API.
+Using TypeScript, Electron, Socket.IO, onoff and of course OpenAI API.
 
-This is the main repo of the Karl-Isis the 25001 cocktail mixing robot.
+This is the main repo of the Karl-Isis the 26001 cocktail mixing robot. Based on Karl-Isis the 25001.
 
 ### Prerequisites
 
