@@ -72,7 +72,7 @@ function isElectron() {
 let busy = false;
 
 // let the selected AI model invent and dispense your cocktail
-async function AICocktail(server: KarlIsisServer, cocktailDispenser: CocktailDispenser, bot: OpenRouterCocktailBot.OpenRouterCocktailBot, model: string, recipeDisplayDuration_ms: number, aiQueryDuration_ms: number) {
+async function AICocktail(server: KarlIsisServer, cocktailDispenser: CocktailDispenser, bot: OpenRouterCocktailBot.OpenRouterCocktailBot, model: string, strength: OpenRouterCocktailBot.AlcoholStrength, recipeDisplayDuration_ms: number, aiQueryDuration_ms: number) {
 
 	if (busy) {
 		console.log("Busy, ignoring AI cocktail request.");
@@ -87,13 +87,13 @@ async function AICocktail(server: KarlIsisServer, cocktailDispenser: CocktailDis
 		// move to AI waiting screen
 		server.showScreen("screen3");
 
-		const result = [await sleep(aiQueryDuration_ms), await bot.pourMeADrink(model)];
+		const result = [await sleep(aiQueryDuration_ms), await bot.pourMeADrink(model, strength)];
 		recipe = result[1] as CocktailRecipe;
 
 		console.log(recipe.toString(cocktailDispenser));
 		if (!recipe.isValid()) {
-			console.log("error, invalid recipe, maybe wrong formatting by the AI model. I'll get you a random alcoholic cocktail");
-			recipe = CocktailRecipe.randomRecipe(true, 2, 4);
+			console.log("error, invalid recipe, maybe wrong formatting by the AI model. I'll get you a random cocktail, respecting alcohol strength");
+			recipe = CocktailRecipe.randomRecipe(strength != "none", 2, 4);
 		}
 
 		// send recipe to UI
@@ -111,8 +111,8 @@ async function AICocktail(server: KarlIsisServer, cocktailDispenser: CocktailDis
 
 		console.log('Dispensing finished.');
 		
-		// keep message with recipe for 20 s visible in case of UI. otherwise it's all the time visible on console
-		if (isElectron()) await sleep(recipeDisplayDuration_ms);
+		// keep message with recipe visible for a configurable time (config.json: ui.recipeDisplayDuration_ms)
+		await sleep(recipeDisplayDuration_ms);
 
 		// back to start screen
 		server.showScreen("screen1"); 
@@ -158,8 +158,8 @@ async function RandomCocktail(alcohol: boolean, server: KarlIsisServer, cocktail
 
 		console.log('Dispensing finished.');
 		
-		// keep message with recipe for 20 s visible in case of UI. otherwise it's all the time visible on console
-		if (isElectron()) await sleep(recipeDisplayDuration_ms);
+		// keep message with recipe visible for a configurable time (config.json: ui.recipeDisplayDuration_ms)
+		await sleep(recipeDisplayDuration_ms);
 
 		// back to start screen
 		server.showScreen("screen1"); 
@@ -209,6 +209,15 @@ async function main() {
 	console.log("aiSystem:", OpenRouterCocktailBot.AISystem[aiSystem]);
 	console.log("aiQueryDuration_ms", aiQueryDuration_ms);
 
+	// set up dispenser hardware (before the server, UI events need it)
+	let cocktailDispenser = new CocktailDispenser();
+	const ingredients = cocktailDispenser.getIngredientList();
+ 
+	// set up OpenRouter cocktail recipe generator
+	let bot = new OpenRouterCocktailBot.OpenRouterCocktailBot("alcohol", ingredients, aiSystem, { 
+		apiKey: process.env.OPENROUTER_API_KEY
+	});
+
 	// create the server, hosting the html app
 	let server = new KarlIsisServer(config.ai.models);
 
@@ -227,19 +236,26 @@ async function main() {
 		server.showScreen("screen2");
 	};
 
-	// alcohol strength selected in UI: remember it and move on to screen3
-	// TODO: start AI cocktail with selected model and strength
-	let selectedStrength: string | undefined = undefined;
+	// alcohol strength selected in UI: let the selected AI model invent and dispense the cocktail (screen3 and following)
+	let selectedStrength: OpenRouterCocktailBot.AlcoholStrength | undefined = undefined;
 	server.onStrengthSelected = (strength: string) => {
 
-		if (!["none", "regular", "strong"].includes(strength)) {
+		if (!OpenRouterCocktailBot.alcoholStrengths.includes(strength as OpenRouterCocktailBot.AlcoholStrength)) {
 			console.log("Unknown alcohol strength selected:", strength);
 			return;
 		}
 
-		selectedStrength = strength;
+		if (!selectedModel) {
+			console.log("No AI model selected, back to AI model selection.");
+			server.showScreen("screen1");
+			return;
+		}
+
+		selectedStrength = strength as OpenRouterCocktailBot.AlcoholStrength;
 		console.log("Alcohol strength selected:", selectedStrength);
-		server.showScreen("screen3");
+
+		// don't await: socket event handler, AICocktail runs on its own and is protected by busy flag
+		AICocktail(server, cocktailDispenser, bot, selectedModel.model, selectedStrength, recipeDisplayDuration_ms, aiQueryDuration_ms);
 	};
 
 	// back button in UI: currently only on screen2, back to AI model selection
@@ -250,15 +266,6 @@ async function main() {
 	await server.start();
 	// TODO: problem here, socket might not already connected!
 	// hint: when server has started, socket get's connected and moves automatically to "screen1"
-
-	// set up dispenser hardware
-	let cocktailDispenser = new CocktailDispenser();
-	const ingredients = cocktailDispenser.getIngredientList();
- 
-	// set up OpenRouter cocktail recipe generator
-	let bot = new OpenRouterCocktailBot.OpenRouterCocktailBot("alcohol", ingredients, aiSystem, { 
-		apiKey: process.env.OPENROUTER_API_KEY
-	});
 
 	console.log("f1...f12 start/stop dispensing");
 	console.log("a        AI cocktail");
@@ -298,7 +305,7 @@ async function main() {
 			case "f12": cocktailDispenser.togglePump(11); break;
 
 			case "a":		// AI cocktail
-				await AICocktail(server, cocktailDispenser, bot, aiModel, recipeDisplayDuration_ms, aiQueryDuration_ms);
+				await AICocktail(server, cocktailDispenser, bot, aiModel, "regular", recipeDisplayDuration_ms, aiQueryDuration_ms);	// keyboard: always regular
 			break;
 	
 			case "r":		// random with alcohol
