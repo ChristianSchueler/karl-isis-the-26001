@@ -1,11 +1,13 @@
-// Karl-Isis the 25001 Cocktail Mixing Bot (c) 2022-2024 by Christian Schüler, christianschueler.at
+// Karl-Isis the 26001 Cocktail Mixing Bot (c) 2022-2026 by Christian Schüler, christianschueler.at
+// Upgrade to Karl-Isis the 25001 from 2022-2024
 
 // References
 // - Author: https://christianschueler.at/
 // - GitHub Repo: https://github.com/ChristianSchueler/karl-isis-the-25001
+// -- based on: https://github.com/ChristianSchueler/karl-isis-the-25001
 // - Project description: https://christianschueler.at/technologie/karl-isis-der-250100-ki-cocktail-bot/
 
-import * as dotenv from 'dotenv' // see https://github.com/motdotla/dotenv#how-do-i-use-dotenv-with-import
+import * as dotenv from 'dotenv'
 import fs from 'fs';
 import util from 'util';
 import * as readline from 'readline';
