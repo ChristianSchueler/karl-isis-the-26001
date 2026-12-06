@@ -123,12 +123,12 @@ html, body {
 	box-sizing: border-box;
 	flex: 0 0 435px;
 	height: 305px;
-	padding: 20px 24px 16px 24px;
+	padding: 18px 24px 14px 24px;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 	justify-content: flex-start;
-	gap: 10px;
+	gap: 0;
 	background-color: rgb(60, 60, 60);
 	border: 5px solid rgb(130, 130, 130);
 	border-radius: 24px;
@@ -154,18 +154,20 @@ html, body {
 }
 
 .content .screen1 .model-logo {
-	height: 110px;
+	height: 130px;
 	max-width: 300px;
 	object-fit: contain;
 }
 
 .content .screen1 .model-name {
+	margin-top: 22px;						/* some space between logo and text */
 	font-size: 32px;
 	font-weight: bold;
 	line-height: 1.05;						/* long names may use 2 lines */
 }
 
 .content .screen1 .model-description {
+	margin-top: 8px;
 	font-size: 26px;
 	line-height: 1.25;
 	color: rgb(220, 220, 220);
