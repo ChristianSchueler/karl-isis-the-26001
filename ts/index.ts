@@ -225,7 +225,7 @@ async function main() {
 	buttons.enabled = false;		// disable buttons first
 
 	// create the server, hosting the html app
-	let server = new KarlIsisServer();
+	let server = new KarlIsisServer(config.ai.models);
 	await server.start();
 	// TODO: problem here, socket might not already connected!
 	// hint: when server has started, socket get's connected and moves automatically to "screen1"

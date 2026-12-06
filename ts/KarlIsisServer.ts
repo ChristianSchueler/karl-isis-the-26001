@@ -7,6 +7,7 @@ import { Server } from 'socket.io';
 
 import * as SocketIOInterfaces from '../ui/src/SocketIOInterfaces.js';
 import { ICocktailRecipe } from './CocktailRecipe.js';
+import { AIModel } from './Config.js';
 
 export class KarlIsisServer {
     // public onGameStarted?: () => void;                              // overwrite this to catch game won events
@@ -19,8 +20,11 @@ export class KarlIsisServer {
     server: any;
     io: Server<SocketIOInterfaces.ClientToServerEvents, SocketIOInterfaces.ServerToClientEvents, SocketIOInterfaces.InterServerEvents, SocketIOInterfaces.SocketData>;
     socket: any = undefined;
+    models: AIModel[];                                          // selectable AI models, sent to UI on connect
 
-    constructor() {
+    constructor(models: AIModel[]) {
+
+        this.models = models;
 
         console.log("Reading Karl-Isis config...");
 
@@ -113,6 +117,9 @@ export class KarlIsisServer {
 
             // post config values to app
             // socket.emit("setConfig", this.squatBotConfig);
+
+            // send selectable AI models to UI
+            socket.emit("setModels", this.models);
 
             // always when connect show start screen
             this.showScreen("screen1");

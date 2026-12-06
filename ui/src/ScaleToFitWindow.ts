@@ -23,7 +23,7 @@ export class ScaleToFitWindow {
      */
     installResizeHandler() {
       window.addEventListener("resize", () => {
-        console.log(this.constructor.name, "window resizing");
+        //console.log(this.constructor.name, "window resizing");
         this.rescale();
       })
     }
@@ -32,20 +32,21 @@ export class ScaleToFitWindow {
      * 
      */
     rescale() {
-      console.log(this.constructor.name, "rescaling views");
+      //if (global.debug)
+      //console.log(this.constructor.name, "rescaling views");
   
       const views: NodeListOf<HTMLElement> = document.querySelectorAll(this.viewSelector);   // grab all currently existing DOM elements
   
       const windowWidth = window.innerWidth;
       const windowHeight = window.innerHeight;
       const winAspect = windowWidth/windowHeight;
-      console.log("Window size:", windowWidth, windowHeight);
+      //console.log("Window size:", windowWidth, windowHeight);
   
       // perform scaling for ALL DOM elements in selector
       for (const view of views) {
         const origWidth = view.clientWidth;
         const origHeight = view.clientHeight;
-        console.log("View:", view, "size:", origWidth,origHeight);
+        //console.log("View:", view, "size:", origWidth,origHeight);
   
         let scale;
   
@@ -64,7 +65,7 @@ export class ScaleToFitWindow {
         
         //view.style.transform="scale(" + scale + ")";
         
-        console.log("Scaling to", scale);
+        //console.log("Scaling to", scale);
       } 
     }
   }

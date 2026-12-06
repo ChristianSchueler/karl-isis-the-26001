@@ -84,22 +84,6 @@ html, body {
 
 /* ----- content area ----- */
 
-.content .step1 {
-	position: absolute;
-	width: 80%;
-	top: 20%;
-	left: 10%;
-	text-align: left;
-}
-
-.content .step2 {
-	position: absolute;
-	width: 80%;
-	top: 50%;
-	left: 10%;
-	text-align: left;
-}
-
 .content h1 {
 	color: white;
 	font-size: 500%;
@@ -107,19 +91,106 @@ html, body {
 	display:inline;
 }
 
-.content .cup {
-	top: 50%;
-	width: 7.5%;
+/* ----- screen 1: AI model selection -----
+   content area is 1920 x 840 px (unscaled). 10" touchscreen: 1 px is about 0.11 mm,
+   so a model button (435 x 305 px) is about 48 x 34 mm.
+   4 buttons per row, 2 rows visible. fewer models: fewer buttons, same size, centered.
+   more models: list overflows and can be scrolled by touch (emergency solution only). */
+
+.content .screen1 {
+	position: absolute;
+	inset: 0;
 }
 
-.content .openai-button {
-	top: 50%;
-	width: 8%;
+.content .screen1 .model-list {
+	position: absolute;
+	top: 30px;
+	left: 30px;
+	right: 30px;
+	height: 640px;							/* exactly 2 rows: 2 x 305 px + 30 px gap */
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-content: flex-start;
+	gap: 30px;
+	overflow-y: auto;						/* more than 8 models: scroll */
+	scrollbar-width: none;					/* hide scrollbar, keeps 4 buttons per row */
+	touch-action: pan-y;
 }
 
-.content .no-alcohol-button {
-	top: 50%;
-	width: 8%;
+.content .screen1 .model-button {
+	position: relative;
+	box-sizing: border-box;
+	flex: 0 0 435px;
+	height: 305px;
+	padding: 20px 24px 16px 24px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 10px;
+	background-color: rgb(60, 60, 60);
+	border: 5px solid rgb(130, 130, 130);
+	border-radius: 24px;
+	color: white;
+	transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+/* selected model: highlighted */
+.content .screen1 .model-button:has(input:checked) {
+	background-color: rgb(45, 70, 20);
+	border-color: greenyellow;
+	box-shadow: 0 0 24px greenyellow;
+}
+
+/* the radio button itself is invisible, the whole button shows the selection */
+.content .screen1 .model-button input[type="radio"] {
+	position: absolute;
+	opacity: 0;
+	width: 0;
+	height: 0;
+	margin: 0;
+	pointer-events: none;
+}
+
+.content .screen1 .model-logo {
+	height: 80px;
+	max-width: 300px;
+	object-fit: contain;
+}
+
+.content .screen1 .model-name {
+	font-size: 40px;
+	font-weight: bold;
+	line-height: 1.05;						/* long names may use 2 lines */
+}
+
+.content .screen1 .model-description {
+	font-size: 26px;
+	line-height: 1.25;
+	color: rgb(220, 220, 220);
+}
+
+.content .screen1 .continue-button {
+	position: absolute;
+	right: 30px;
+	bottom: 30px;
+	width: 420px;
+	height: 110px;
+	border: none;
+	border-radius: 24px;
+	background-color: greenyellow;
+	color: black;
+	font-family: inherit;
+	font-size: 48px;
+	font-weight: bold;
+	cursor: none;
+	transition: opacity 0.2s;
+}
+
+/* no model selected yet: continue button dimmed */
+.content .screen1:not(:has(input:checked)) .continue-button {
+	opacity: 0.35;
 }
 
 /* ----- screen 2 + 2a ----- */

@@ -5,6 +5,7 @@ import { io, Socket } from "socket.io-client";
 import * as SocketIOInterfaces from './SocketIOInterfaces.js';
 import { gsap } from "gsap";
 import { ICocktailRecipe, CocktailRecipe } from './../../ts/CocktailRecipe';
+import type { AIModel } from './../../ts/Config';
  
 // make debug a global variable
 declare global {
@@ -28,6 +29,13 @@ socket.on("setRecipe", ( recipe: ICocktailRecipe, ingredientNames: string[]) => 
 
   app.setRecipe(recipe, ingredientNames, "screen3");
   app.setRecipe(recipe, ingredientNames, "screen4");
+});
+
+// we recieved the selectable AI models from the server via socket.io
+socket.on("setModels", (models: AIModel[]) => { 
+  console.log("Karl-Isis: socket.io setModels: ", models);
+
+  app.setModels(models);
 });
 
 // we recieved a recipe from the server via socket.io
@@ -75,6 +83,41 @@ export class Application {
 
         cocktaiIngredients_ul!.appendChild(newIngredientItem_li);
       }
+    }
+  }
+
+  // create one radio button per AI model on screen1. no model is selected by default
+  setModels(models: AIModel[]) {
+
+    const modelList = document.querySelector(".content .screen1 .model-list")!;
+    modelList.innerHTML = "";
+
+    for (const model of models) {
+
+      const button = document.createElement("label");
+      button.className = "model-button";
+
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "model";
+      radio.value = model.key;
+
+      const logo = document.createElement("img");
+      logo.className = "model-logo";
+      logo.src = model.logo;
+      logo.alt = "";
+      logo.onerror = () => { logo.style.visibility = "hidden"; };   // logo file missing: keep space, hide broken image
+
+      const name = document.createElement("span");
+      name.className = "model-name";
+      name.textContent = model.name;
+
+      const description = document.createElement("span");
+      description.className = "model-description";
+      description.textContent = model.description;
+
+      button.append(radio, logo, name, description);
+      modelList.appendChild(button);
     }
   }
 
