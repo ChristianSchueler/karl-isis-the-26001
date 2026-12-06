@@ -7,7 +7,6 @@
 // -- based on: https://github.com/ChristianSchueler/karl-isis-the-25001
 // - Project description: https://christianschueler.at/technologie/karl-isis-der-250100-ki-cocktail-bot/
 
-import * as dotenv from 'dotenv'
 import fs from 'fs';
 import util from 'util';
 import * as readline from 'readline';
@@ -191,7 +190,7 @@ async function main() {
 	console.log("Karl-Isis the 26001 (c) 2022 - 2026 by Christian Schüler. Welcome.");
 	console.log("Press Ctrl-C to exit.");
 
-	dotenv.config();	// move ENV variables from .env into NodeJS environment (secrets only)
+	process.loadEnvFile();	// move ENV variables from .env into NodeJS environment (secrets only). fails if .env is missing
 
 	const config = loadConfig();	// all other settings come from config.json
 
