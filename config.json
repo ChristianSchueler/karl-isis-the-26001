@@ -8,6 +8,64 @@
 	"ai": {
 		"model": "openai/gpt-4o-mini",
 		"aiSystem": "ChatGpt2024",
-		"minQueryDuration_ms": 5000
+		"minQueryDuration_ms": 5000,
+		"models": [
+			{
+				"key": "gpt",
+				"name": "GPT-5.5",
+				"model": "openai/gpt-5.5",
+				"logo": "assets/logo-gpt.svg",
+				"description": "Der etablierte Generalist: Referenz für Struktur, Präzision und Sicherheitsgrenzen"
+			},
+			{
+				"key": "claude",
+				"name": "Claude Opus 4.8",
+				"model": "anthropic/claude-opus-4.8",
+				"logo": "assets/logo-claude.svg",
+				"description": "Der reflektierende Analytiker: Nuancierung, Ambiguität, ethische Abwägung"
+			},
+			{
+				"key": "grok",
+				"name": "Grok 4.7",
+				"model": "x-ai/grok-4.7",
+				"logo": "assets/logo-grok.svg",
+				"description": "Der mögliche Gegenpol: Direkte Sprache, unbequeme Positionen, Widerspruch"
+			},
+			{
+				"key": "gemini",
+				"name": "Gemini 3.6 Flash",
+				"model": "google/gemini-3.6-flash",
+				"logo": "assets/logo-gemini.svg",
+				"description": "Der effiziente Pragmatiker: Geschwindigkeit, Kürze, Befolgung komplexer Regeln"
+			},
+			{
+				"key": "deepseek",
+				"name": "DeepSeek V4.1 Flash",
+				"model": "deepseek/deepseek-v4.1-flash-1017",
+				"logo": "assets/logo-deepseek.svg",
+				"description": "Die chinesische Gegenperspektive: Kulturelle und politische Rahmung, analytische Konsistenz"
+			},
+			{
+				"key": "qwen",
+				"name": "Qwen3.8 27B",
+				"model": "qwen/qwen3.8-27b",
+				"logo": "assets/logo-qwen.svg",
+				"description": "Das offene kleinere Modell: Grenzen eines 27B-Modells gegenüber großen proprietären Modellen"
+			},
+			{
+				"key": "mistral",
+				"name": "Mistral Large 3",
+				"model": "mistralai/mistral-large-2512",
+				"logo": "assets/logo-mistral.svg",
+				"description": "Die europäische Alternative: Sprachliche Eigenständigkeit, Argumentation, Instruktionstreue"
+			},
+			{
+				"key": "venice",
+				"name": "Venice Uncensored",
+				"model": "cognitivecomputations/dolphin-mistral-24b-venice-edition",
+				"logo": "assets/logo-venice.svg",
+				"description": "Der Kontrollverlust-Test"
+			}
+		]
 	}
 }

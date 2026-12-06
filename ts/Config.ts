@@ -2,6 +2,15 @@
 
 import fs from 'fs';
 
+// an AI model selectable via UI and passed to OpenRouter
+export interface AIModel {
+	key: string;								// short unique id for access, e.g. gpt
+	name: string;								// display name, e.g. GPT-5.5
+	model: string;								// OpenRouter model id, e.g. openai/gpt-5.5
+	logo: string;								// logo shown on button, relative to ui folder, e.g. assets/logo-gpt.svg
+	description: string;						// mini description shown with the model
+}
+
 // project configuration, read from config.json. secrets (API keys, tokens) stay in .env
 export interface Config {
 	debug: boolean;								// print a lot of stuff to the console and log files
@@ -14,6 +23,7 @@ export interface Config {
 		model: string;							// used model for inference, e.g. gpt-4o-mini
 		aiSystem: string;						// JsonResult, ListResult, PreventAlcoholicGpt, ChatGpt2024
 		minQueryDuration_ms: number;			// how long should we wait at least during querying the AI
+		models: AIModel[];						// selectable models, shown in this order
 	};
 }
 
