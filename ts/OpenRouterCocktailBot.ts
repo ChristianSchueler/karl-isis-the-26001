@@ -11,6 +11,13 @@ import { CocktailRecipe, ICocktailRecipe } from "./CocktailRecipe.js";
 // which kind of requests are being used and which response format, e.g. JSON or comma separated lists
 export enum AISystem { JsonResult, ListResult, PreventAlcoholicGpt, ChatGpt2024, StructuredOutput2024, KarlIsis26001 }
 
+// alcohol strength selected by the user, used by KarlIsis26001 prompt
+export type AlcoholStrength = "none" | "regular" | "strong";
+export const alcoholStrengths: AlcoholStrength[] = ["none", "regular", "strong"];
+
+// how the strength is phrased in the request, see karlIsisSystem2026
+const alcoholStrengthText: Record<AlcoholStrength, string> = { none: "no alcohol", regular: "regular", strong: "strong" };
+
 // current ingredients:
 // vodka, gin, rum, blue curacao, ananas juice, cherry juice, orange juice, bitter lemon, tonic water, herbal lemonade, bitter orange sirup, soda
 // TODO: this should come from the pump definitions and inserted int the prompt automagically
@@ -239,15 +246,17 @@ export class OpenRouterCocktailBot {
         return result;
     }
 
-    // creates a cocktail recipe via OpenRouter, using the given model, e.g. openai/gpt-4o-mini
-    async pourMeADrink(model: string): Promise<CocktailRecipe> {
+    // creates a cocktail recipe via OpenRouter, using the given model, e.g. openai/gpt-4o-mini, and alcohol strength
+    async pourMeADrink(model: string, strength: AlcoholStrength): Promise<CocktailRecipe> {
 
-        console.log(`OpenRouterCocktailBot '${this.name}' pour me a drink using model '${model}'...`);
+        console.log(`OpenRouterCocktailBot '${this.name}' pour me a drink using model '${model}', strength '${strength}'...`);
 
-        // request a drink
+        // request a drink. only the 2026 prompt knows about alcohol strength, older prompts get the classic request
+        const request_text = (this.aiSystem == AISystem.KarlIsis26001) ? "pour me a cocktail " + alcoholStrengthText[strength] : "pour me a drink";
+
         this.messages.push({
             role: "user",
-            content: "pour me a drink"
+            content: request_text
         });
 
         // this uses the messages to form a request

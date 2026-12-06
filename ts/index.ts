@@ -72,7 +72,7 @@ function isElectron() {
 let busy = false;
 
 // let the selected AI model invent and dispense your cocktail
-async function AICocktail(server: KarlIsisServer, cocktailDispenser: CocktailDispenser, bot: OpenRouterCocktailBot.OpenRouterCocktailBot, model: string, recipeDisplayDuration_ms: number, aiQueryDuration_ms: number) {
+async function AICocktail(server: KarlIsisServer, cocktailDispenser: CocktailDispenser, bot: OpenRouterCocktailBot.OpenRouterCocktailBot, model: string, strength: OpenRouterCocktailBot.AlcoholStrength, recipeDisplayDuration_ms: number, aiQueryDuration_ms: number) {
 
 	if (busy) {
 		console.log("Busy, ignoring AI cocktail request.");
@@ -87,7 +87,7 @@ async function AICocktail(server: KarlIsisServer, cocktailDispenser: CocktailDis
 		// move to AI waiting screen
 		server.showScreen("screen3");
 
-		const result = [await sleep(aiQueryDuration_ms), await bot.pourMeADrink(model)];
+		const result = [await sleep(aiQueryDuration_ms), await bot.pourMeADrink(model, strength)];
 		recipe = result[1] as CocktailRecipe;
 
 		console.log(recipe.toString(cocktailDispenser));
@@ -229,15 +229,15 @@ async function main() {
 
 	// alcohol strength selected in UI: remember it and move on to screen3
 	// TODO: start AI cocktail with selected model and strength
-	let selectedStrength: string | undefined = undefined;
+	let selectedStrength: OpenRouterCocktailBot.AlcoholStrength | undefined = undefined;
 	server.onStrengthSelected = (strength: string) => {
 
-		if (!["none", "regular", "strong"].includes(strength)) {
+		if (!OpenRouterCocktailBot.alcoholStrengths.includes(strength as OpenRouterCocktailBot.AlcoholStrength)) {
 			console.log("Unknown alcohol strength selected:", strength);
 			return;
 		}
 
-		selectedStrength = strength;
+		selectedStrength = strength as OpenRouterCocktailBot.AlcoholStrength;
 		console.log("Alcohol strength selected:", selectedStrength);
 		server.showScreen("screen3");
 	};
@@ -298,7 +298,7 @@ async function main() {
 			case "f12": cocktailDispenser.togglePump(11); break;
 
 			case "a":		// AI cocktail
-				await AICocktail(server, cocktailDispenser, bot, aiModel, recipeDisplayDuration_ms, aiQueryDuration_ms);
+				await AICocktail(server, cocktailDispenser, bot, aiModel, "regular", recipeDisplayDuration_ms, aiQueryDuration_ms);	// keyboard: always regular
 			break;
 	
 			case "r":		// random with alcohol
