@@ -359,8 +359,8 @@ export class OpenRouterCocktailBot {
                 }
             }
 
-            console.log(`OpenRouterCocktailBot '${this.name}' error during OpenRouter request: ${err}. We'll pour you a random alcoholic drink instead.`);
-            return CocktailRecipe.randomRecipe(true, 2, 4);
+            console.log(`OpenRouterCocktailBot '${this.name}' error during OpenRouter request: ${err}. We'll pour you a random drink instead, respecting alcohol strength.`);
+            return CocktailRecipe.randomRecipe(strength != "none", 2, 4);
         }
     }
 
