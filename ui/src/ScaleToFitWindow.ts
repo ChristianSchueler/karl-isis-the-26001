@@ -1,4 +1,4 @@
-// (c) 2023-20266 Christian Schüler, christianschueler.at
+// (c) 2023-2026 Christian Schüler, christianschueler.at
 
 import { gsap } from "gsap";
 

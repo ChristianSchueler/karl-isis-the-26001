@@ -1,6 +1,5 @@
 // Karl-Isis the 26001 Cocktail Mixing Bot (c) 2022-2026 by Christian Schüler, christianschueler.at
 
-import { Detection, FaceDetector, FilesetResolver } from "@mediapipe/tasks-vision"
 import { ScaleToFitWindow } from "./ScaleToFitWindow.js";
 import { io, Socket } from "socket.io-client";
 import * as SocketIOInterfaces from './SocketIOInterfaces.js';

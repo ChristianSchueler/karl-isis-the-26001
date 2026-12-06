@@ -37,15 +37,6 @@ html, body {
 	display: none !important;
 }
 
-#video {
-	display: block;
-	position: absolute;
-	width: 1080px;
-	height: 1080px;
-    /* left: 420px; */
-	visibility: visible;
-}
-
 /* ----- areas ----- */
 
 .area {
