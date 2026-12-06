@@ -154,13 +154,13 @@ html, body {
 }
 
 .content .screen1 .model-logo {
-	height: 80px;
+	height: 110px;
 	max-width: 300px;
 	object-fit: contain;
 }
 
 .content .screen1 .model-name {
-	font-size: 40px;
+	font-size: 32px;
 	font-weight: bold;
 	line-height: 1.05;						/* long names may use 2 lines */
 }
