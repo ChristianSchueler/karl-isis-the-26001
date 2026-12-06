@@ -69,27 +69,27 @@ function isElectron() {
     return false;
 }
 
-// let ChatGPT invent and dispense your cocktail
-async function AICocktail(buttons: CocktailButtons, server: KarlIsisServer, cocktailDispenser: CocktailDispenser, bot: OpenRouterCocktailBot.OpenRouterCocktailBot, model: string, recipeDisplayDuration_ms: number, openAiQueryDuration_ms: number) {
+// let the selected AI model invent and dispense your cocktail
+async function AICocktail(buttons: CocktailButtons, server: KarlIsisServer, cocktailDispenser: CocktailDispenser, bot: OpenRouterCocktailBot.OpenRouterCocktailBot, model: string, recipeDisplayDuration_ms: number, aiQueryDuration_ms: number) {
 	
 	// used for storing the current recipe
 	let recipe: CocktailRecipe;
 
 	buttons.enabled = false;		// disable buttons again to prevent pressing again
 
-	// move to ChatGPT waiting screen
+	// move to AI waiting screen
 	server.showScreen("screen3");
 
 	await buttons.ledsOff();		// turn off the lights
 	buttons.ledBlinkContinuous(1, 100);		// dont await...
 	buttons.ledBlinkContinuous(2, 100);
 
-	const result = [await sleep(openAiQueryDuration_ms), await bot.pourMeADrink(model)];
+	const result = [await sleep(aiQueryDuration_ms), await bot.pourMeADrink(model)];
 	recipe = result[1] as CocktailRecipe;
 
 	console.log(recipe.toString(cocktailDispenser));
 	if (!recipe.isValid()) {
-		console.log("error, invalid recipe, maybe wrong formatting by GPT. I'll get you a random alcoholic cocktail");
+		console.log("error, invalid recipe, maybe wrong formatting by the AI model. I'll get you a random alcoholic cocktail");
 		recipe = CocktailRecipe.randomRecipe(true, 2, 4);
 	}
 
@@ -127,7 +127,7 @@ async function AICocktail(buttons: CocktailButtons, server: KarlIsisServer, cock
 }
 
 // random cocktail
-async function RandomCocktail(alcohol: boolean, buttons: CocktailButtons, server: KarlIsisServer, cocktailDispenser: CocktailDispenser, bot: OpenRouterCocktailBot.OpenRouterCocktailBot, recipeDisplayDuration_ms: number, openAiQueryDuration_ms: number) {
+async function RandomCocktail(alcohol: boolean, buttons: CocktailButtons, server: KarlIsisServer, cocktailDispenser: CocktailDispenser, bot: OpenRouterCocktailBot.OpenRouterCocktailBot, recipeDisplayDuration_ms: number, aiQueryDuration_ms: number) {
 
 	// used for storing the current recipe
 	let recipe: CocktailRecipe;
@@ -141,7 +141,7 @@ async function RandomCocktail(alcohol: boolean, buttons: CocktailButtons, server
 	buttons.ledBlinkContinuous(1, 100);		// dont await...
 	buttons.ledBlinkContinuous(2, 100);
 
-	const result = [await sleep(openAiQueryDuration_ms), await CocktailRecipe.randomRecipe(alcohol)];		// with or without alcohol
+	const result = [await sleep(aiQueryDuration_ms), await CocktailRecipe.randomRecipe(alcohol)];		// with or without alcohol
 	recipe = result[1] as CocktailRecipe;
 
 	console.log(recipe.toString(cocktailDispenser));
@@ -205,20 +205,20 @@ async function main() {
 	// get settings from config.json
 	let fullscreen = config.ui.fullscreen;
 	let buttonMinHoldDuration_ms = Number(process.env.BUTTON_MIN_HOLD_DURATION_MS) ?? 100;
-	let openAiModel = config.ai.model;
+	let aiModel = config.ai.model;
 	let devtools = config.ui.devtools;
 	let recipeDisplayDuration_ms: number = config.ui.recipeDisplayDuration_ms;
 	let aiSystem: OpenRouterCocktailBot.AISystem = (<any>OpenRouterCocktailBot.AISystem)[config.ai.aiSystem];
-	let openAiQueryDuration_ms = config.ai.minQueryDuration_ms;
+	let aiQueryDuration_ms = config.ai.minQueryDuration_ms;
 
 	console.log("Options from config.json:");
 	console.log("fullscreen:", fullscreen);
 	console.log("buttonMinHoldDuration_ms:", buttonMinHoldDuration_ms);
-	console.log("openAiModel:", openAiModel);
+	console.log("aiModel:", aiModel);
 	console.log("devtools:", devtools);
 	console.log("recipeDisplayDuration_ms:", recipeDisplayDuration_ms);
 	console.log("aiSystem:", OpenRouterCocktailBot.AISystem[aiSystem]);
-	console.log("openAiQueryDuration_ms", openAiQueryDuration_ms);
+	console.log("aiQueryDuration_ms", aiQueryDuration_ms);
 
 	// set up hardware buttons and LEDs
 	let buttons = new CocktailButtons(5, 6, 7, 8, buttonMinHoldDuration_ms);
@@ -282,13 +282,13 @@ async function main() {
 	// AI cocktail
 	buttons.onButton1 = async () => {
 		
-		await AICocktail(buttons, server, cocktailDispenser, bot, openAiModel, recipeDisplayDuration_ms, openAiQueryDuration_ms);
+		await AICocktail(buttons, server, cocktailDispenser, bot, aiModel, recipeDisplayDuration_ms, aiQueryDuration_ms);
 	};
 
 	// non-alcoholic cocktail
 	buttons.onButton2 = async () => {
 		
-		await RandomCocktail(false, buttons, server, cocktailDispenser, bot, recipeDisplayDuration_ms, openAiQueryDuration_ms);
+		await RandomCocktail(false, buttons, server, cocktailDispenser, bot, recipeDisplayDuration_ms, aiQueryDuration_ms);
 	};
 
 	console.log("f1...f12 start/stop dispensing");
@@ -329,15 +329,15 @@ async function main() {
 			case "f12": cocktailDispenser.togglePump(11); break;
 
 			case "a":		// AI cocktail
-				await AICocktail(buttons, server, cocktailDispenser, bot, openAiModel, recipeDisplayDuration_ms, openAiQueryDuration_ms);
+				await AICocktail(buttons, server, cocktailDispenser, bot, aiModel, recipeDisplayDuration_ms, aiQueryDuration_ms);
 			break;
 	
 			case "r":		// random with alcohol
-				await RandomCocktail(true, buttons, server, cocktailDispenser, bot, recipeDisplayDuration_ms, openAiQueryDuration_ms);
+				await RandomCocktail(true, buttons, server, cocktailDispenser, bot, recipeDisplayDuration_ms, aiQueryDuration_ms);
 			break;
 
 			case "n":		// Nicolas alcohol-free random cocktails
-				await RandomCocktail(false, buttons, server, cocktailDispenser, bot, recipeDisplayDuration_ms, openAiQueryDuration_ms);
+				await RandomCocktail(false, buttons, server, cocktailDispenser, bot, recipeDisplayDuration_ms, aiQueryDuration_ms);
 			break;
 		}
 	});

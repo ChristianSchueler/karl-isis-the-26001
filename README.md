@@ -3,7 +3,7 @@ Source code for Cocktail Robot for Roboexotica 2023, 2024, 2026 see  [christians
 
 (c) 2023-2026 Christian Schüler, [christianschueler.at](http://christianschueler.at/)
 
-Using TypeScript, Electron, Socket.IO, onoff and of course OpenAI API.
+Using TypeScript, Electron, Socket.IO, onoff and of course AI models via OpenRouter API.
 
 This is the main repo of the Karl-Isis the 26001 cocktail mixing robot. Based on Karl-Isis the 25001.
 
@@ -23,7 +23,7 @@ This is the main repo of the Karl-Isis the 26001 cocktail mixing robot. Based on
 Instructions for first build the server, then electron-rebuild and then the UI.
 
 ```
-git clone git@github.com:https://github.com/ChristianSchueler/karl-isis-the-25001.git
+git clone git@github.com:ChristianSchueler/karl-isis-the-26001.git
 npm install
 npm run build
 ./node_modules/.bin/electron-rebuild
@@ -70,16 +70,17 @@ to fire of Electron as web broswer and all is done. You might want to disable th
 
 ### Configuration
 
-Create a copy of the .env.template file, name it .env and fill in.
+Secrets go into `.env`, everything else into `config.json`.
+
+Create a copy of the .env.TEMPLATE file, name it .env and fill in. The app does not start without `.env`.
 
 ```
-# OpenAI GPT-3 API key goes here. Get it from here: https://beta.openai.com/account/api-keys
-OPENAI_API_KEY="INSERT KEY HERE"
+# OpenRouter API key goes here, get it from https://openrouter.ai/settings/keys
+OPENROUTER_API_KEY="INSERT KEY HERE"
+```
 
-# OpenAI GPT-3 API key goes here. Get it from here: https://beta.openai.com/account/api-keys
-OPENAI_ORGANIZATION="org-INSERT HERE"
-
-DEBUG="false"
+`config.json` holds all other settings, e.g. debug, fullscreen, devtools, timings and the AI models selectable in the UI
+(key, display name, OpenRouter model id, logo and description).
 
 ### Troubleshooting
 

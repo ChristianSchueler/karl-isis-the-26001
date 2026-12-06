@@ -1,10 +1,10 @@
-# (c) 2023 Christian Schüler, [christianschueler.at](http://christianschueler.at/)
+# (c) 2023-2026 Christian Schüler, [christianschueler.at](http://christianschueler.at/)
 
-Using microbuild, TypeScript and Socket.IO.
+Using esbuild, TypeScript, gsap and Socket.IO.
 
-This is part of the Karl-Isis the 25001 cocktail mixing robot source code.
+This is the user interface of the Karl-Isis the 26001 cocktail mixing robot.
 
-It connects via socket.io and transmits UI events.
+It connects to the server via socket.io: the server tells the UI which screen to show, the UI reports user input (e.g. selected AI model) back to the server.
 
 ### Prerequisites
 
@@ -15,7 +15,8 @@ It connects via socket.io and transmits UI events.
 ### Installing
 
 ```
-git clone git@github.com:https://github.com/ChristianSchueler/karl-isis-the-25001.git
+git clone git@github.com:ChristianSchueler/karl-isis-the-26001.git
+cd karl-isis-the-26001/ui
 npm install
 npm run build
 ```

@@ -1,6 +1,6 @@
 {
     "$schema": "https://json.schemastore.org/tsconfig",
-    "display": "Node 14",  
+    "display": "Karl-Isis the 26001",  
     "compilerOptions": {
       "lib": ["ES2022", "DOM"],
       "module": "ES2022",
