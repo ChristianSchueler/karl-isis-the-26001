@@ -37,7 +37,7 @@ You might use npm run watch.
 
 ### Building on Raspberry Pi / Windows
 
-There is IngredientPump.ts and CocktailButtons.ts having import from either Gpio mock class or onoff. Uncomment onoff on Rasperry Pi. Uncomment Gpio.ts on Windows.
+GPIO: `GpioProvider.ts` uses onoff on Raspberry Pi and a stub elsewhere, detected automatically.
 
 TODO:
 ```
