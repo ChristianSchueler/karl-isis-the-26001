@@ -238,7 +238,23 @@ async function main() {
 		}
 
 		console.log("AI model selected:", selectedModel.name, selectedModel.model);
+		server.setSelectedModel(selectedModel);
 		server.showScreen("screen2");
+	};
+
+	// alcohol strength selected in UI: remember it and move on to screen3
+	// TODO: start AI cocktail with selected model and strength
+	let selectedStrength: string | undefined = undefined;
+	server.onStrengthSelected = (strength: string) => {
+
+		if (!["none", "regular", "strong"].includes(strength)) {
+			console.log("Unknown alcohol strength selected:", strength);
+			return;
+		}
+
+		selectedStrength = strength;
+		console.log("Alcohol strength selected:", selectedStrength);
+		server.showScreen("screen3");
 	};
 
 	// back button in UI: currently only on screen2, back to AI model selection

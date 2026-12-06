@@ -38,6 +38,13 @@ socket.on("setModels", (models: AIModel[]) => {
   app.setModels(models);
 });
 
+// we recieved the AI model selected by the user from the server via socket.io
+socket.on("setSelectedModel", (model: AIModel) => { 
+  console.log("Karl-Isis: socket.io setSelectedModel: ", model);
+
+  app.setSelectedModel(model);
+});
+
 // we recieved a recipe from the server via socket.io
 socket.on("showScreen", ( screen: string) => { 
   console.log("Karl-Isis: socket.io showScreen: ", screen);
@@ -82,7 +89,13 @@ export class Application {
     });
 
     // screen2: alcohol strength selected
-    // TODO: next step
+    document.querySelector(".content .screen2 .continue-button")!.addEventListener("click", () => {
+      const selected = document.querySelector<HTMLInputElement>('.content .screen2 input[name="strength"]:checked');
+      if (!selected) return;      // nothing selected yet
+
+      console.log("Karl-Isis: strength selected:", selected.value);
+      this.socket.emit("strengthSelected", selected.value);
+    });
   }
 
   // explicitely set config values
@@ -143,6 +156,14 @@ export class Application {
       button.append(radio, logo, name, description);
       modelList.appendChild(button);
     }
+  }
+
+  // show logo and name of the selected AI model on screen3
+  setSelectedModel(model: AIModel) {
+    const logo = document.querySelector<HTMLImageElement>(".content .screen3 .selected-model-logo")!;
+    logo.src = model.logo;
+
+    document.querySelector(".content .screen3 .selected-model-name")!.textContent = model.name;
   }
 
   showScreen(screen: string) {

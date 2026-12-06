@@ -17,6 +17,7 @@ export class KarlIsisServer {
     // public onSquatUp?: () => void;
     public onModelSelected?: (modelKey: string) => void;          // overwrite this to catch model selection from UI
     public onBack?: () => void;                                     // overwrite this to catch back button from UI
+    public onStrengthSelected?: (strength: string) => void;         // overwrite this to catch alcohol strength selection from UI
     // squatBotConfig: SocketIOInterfaces.SquatBotConfig;          // config values ready from .env
 
     server: any;
@@ -134,6 +135,13 @@ export class KarlIsisServer {
                 if (this.onBack) this.onBack();       // execute event handler
             });
 
+            // user selected alcohol strength in the UI
+            socket.on("strengthSelected", (strength: string) => {
+                console.log("socket: strengthSelected", strength);
+
+                if (this.onStrengthSelected) this.onStrengthSelected(strength);       // execute event handler
+            });
+
             // send selectable AI models to UI
             socket.emit("setModels", this.models);
 
@@ -171,6 +179,13 @@ export class KarlIsisServer {
         // ignore socket commands if there's no socket, i.e. we're probably running on the console without x server
         if (this.socket) this.socket.emit("setRecipe", recipe, ingredientsList);
         else if (global.debug) console.log("setRecipe: no socket available. are you running on x?");
+    }
+
+    // tell UI which AI model was selected, shown on screen3
+    setSelectedModel(model: AIModel) {
+
+        if (this.socket) this.socket.emit("setSelectedModel", model);
+        else if (global.debug) console.log("setSelectedModel: no socket available. are you running on x?");
     }
 
     showScreen(screen: string) {

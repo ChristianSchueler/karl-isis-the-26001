@@ -14,6 +14,7 @@ export interface ServerToClientEvents {
     setRecipe: (Recipe: ICocktailRecipe, ingredientNames: string[]) => void;    // get recipe data from server
     showScreen: (screen: string) => void;
     setModels: (models: AIModel[]) => void;      // selectable AI models from config.json
+    setSelectedModel: (model: AIModel) => void;  // AI model selected by user, shown on screen3
   }
   
   export interface ClientToServerEvents {
@@ -25,6 +26,7 @@ export interface ServerToClientEvents {
 
     modelSelected: (modelKey: string) => void;          // user selected an AI model on screen1 and pressed continue
     back: () => void;                                   // user pressed back button
+    strengthSelected: (strength: string) => void;       // user selected alcohol strength on screen2 and pressed continue: none, regular, strong
   }
   
   export interface InterServerEvents {
