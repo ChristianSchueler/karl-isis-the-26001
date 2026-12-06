@@ -61,25 +61,33 @@ html, body {
 
 /* ----- top  area ----- */
 
-.top .chatgpt-logo-wide {
+.top .karl-isis-logo {
 	position: absolute;
-	left:15%;
-	top:15%;
+	left: 45px;								/* flush with the left edge of the buttons on screen1 */
+	top: 15px;
+	height: 150px;
+	border-radius: 20px;
 }
 
 .top .title {
 	position: absolute;
-	left:38%;
-	top:0%;
+	left: 235px;							/* right of the logo */
+	right: 45px;
+	top: 36px;
+	text-align: left;
 	color: white;
-	font-size: 380%;
 }
 
-.top .cocktail {
-	position: absolute;
-	left:78%;
-	top:2%;
-	width: 8%;
+.top .title .headline {
+	margin: 0;
+	font-size: 30px;
+	white-space: nowrap;
+	font-weight: normal;
+}
+
+.top .title .claim {
+	margin: 4px 0 0 0;
+	font-size: 56px;
 }
 
 /* ----- content area ----- */
@@ -316,19 +324,29 @@ html, body {
 	font-size: 300%;	
 }
 
+.content .screen5 .decree {
+	position: absolute;
+	bottom: 5%;
+	left: 35%;
+	margin: 0;
+	color: white;
+	font-size: 60px;
+	font-weight: bold;
+}
+
 /* ----- bottom  area ----- */
 
-.bottom h1.text {
+.bottom .text {
+	position: absolute;
+	top: 28px;								/* upper part of the footer, url sits below on the right */
+	left: 0;
+	right: 0;
+	margin: 0;
+	text-align: center;						/* centered on the whole screen width */
+	font-size: 60px;
+	font-style: italic;						/* like a quote */
+	white-space: nowrap;
 	color: white;
-	font-size: 380%;
-	/* top: 50%; */
-	margin-top: 0%;
-	/* width: 100%; */
-	top: 8%;
-	left: 10%;
-    /* left: 50%; */
-    position: absolute;
-	/* text-align: left; */
 }
 
 .bottom h1.url {
@@ -341,5 +359,6 @@ html, body {
 	font-size: 300%;
 	position: absolute;
 	right: 2%;
-	bottom: 10%;
+	bottom: 0;
+	margin: 0 0 8px 0;
 }
