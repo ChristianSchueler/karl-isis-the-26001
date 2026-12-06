@@ -6,7 +6,7 @@
 		"recipeDisplayDuration_ms": 20000
 	},
 	"ai": {
-		"model": "gpt-3.5-turbo-1106",
+		"model": "openai/gpt-4o-mini",
 		"aiSystem": "ChatGpt2024",
 		"minQueryDuration_ms": 5000
 	}

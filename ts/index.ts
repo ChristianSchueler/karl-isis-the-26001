@@ -15,7 +15,7 @@ const { app, BrowserWindow } = pkg;
 //import { app, BrowserWindow } from "electron";
 
 import { KarlIsisServer } from "./KarlIsisServer.js";
-import * as OpenAICocktailBot from './OpenAICocktailBot.js';
+import * as OpenRouterCocktailBot from './OpenRouterCocktailBot.js';
 import { CocktailDispenser } from './CocktailDispenser.js';
 import { CocktailRecipe } from './CocktailRecipe.js';
 import { CocktailButtons } from './CocktailButtons.js';
@@ -70,7 +70,7 @@ function isElectron() {
 }
 
 // let ChatGPT invent and dispense your cocktail
-async function AICocktail(buttons: CocktailButtons, server: KarlIsisServer, cocktailDispenser: CocktailDispenser, bot: OpenAICocktailBot.OpenAICocktailBot, recipeDisplayDuration_ms: number, openAiQueryDuration_ms: number) {
+async function AICocktail(buttons: CocktailButtons, server: KarlIsisServer, cocktailDispenser: CocktailDispenser, bot: OpenRouterCocktailBot.OpenRouterCocktailBot, model: string, recipeDisplayDuration_ms: number, openAiQueryDuration_ms: number) {
 	
 	// used for storing the current recipe
 	let recipe: CocktailRecipe;
@@ -84,7 +84,7 @@ async function AICocktail(buttons: CocktailButtons, server: KarlIsisServer, cock
 	buttons.ledBlinkContinuous(1, 100);		// dont await...
 	buttons.ledBlinkContinuous(2, 100);
 
-	const result = [await sleep(openAiQueryDuration_ms), await bot.pourMeADrink()];
+	const result = [await sleep(openAiQueryDuration_ms), await bot.pourMeADrink(model)];
 	recipe = result[1] as CocktailRecipe;
 
 	console.log(recipe.toString(cocktailDispenser));
@@ -127,7 +127,7 @@ async function AICocktail(buttons: CocktailButtons, server: KarlIsisServer, cock
 }
 
 // random cocktail
-async function RandomCocktail(alcohol: boolean, buttons: CocktailButtons, server: KarlIsisServer, cocktailDispenser: CocktailDispenser, bot: OpenAICocktailBot.OpenAICocktailBot, recipeDisplayDuration_ms: number, openAiQueryDuration_ms: number) {
+async function RandomCocktail(alcohol: boolean, buttons: CocktailButtons, server: KarlIsisServer, cocktailDispenser: CocktailDispenser, bot: OpenRouterCocktailBot.OpenRouterCocktailBot, recipeDisplayDuration_ms: number, openAiQueryDuration_ms: number) {
 
 	// used for storing the current recipe
 	let recipe: CocktailRecipe;
@@ -196,9 +196,9 @@ async function main() {
 
 	global.debug = config.debug;
 
-	// gracefully stop if OpenAI API key not provided and help developer fix it
-	if (process.env.OPENAI_API_KEY == undefined) {
-		console.log("OpenAI API key not defined. Please set OPENAI_API_KEY environment variable. Exiting.");
+	// gracefully stop if OpenRouter API key not provided and help developer fix it
+	if (process.env.OPENROUTER_API_KEY == undefined) {
+		console.log("OpenRouter API key not defined. Please set OPENROUTER_API_KEY in .env file. Exiting.");
 		process.exit(1);
 	}
 
@@ -208,7 +208,7 @@ async function main() {
 	let openAiModel = config.ai.model;
 	let devtools = config.ui.devtools;
 	let recipeDisplayDuration_ms: number = config.ui.recipeDisplayDuration_ms;
-	let aiSystem: OpenAICocktailBot.AISystem = (<any>OpenAICocktailBot.AISystem)[config.ai.aiSystem];
+	let aiSystem: OpenRouterCocktailBot.AISystem = (<any>OpenRouterCocktailBot.AISystem)[config.ai.aiSystem];
 	let openAiQueryDuration_ms = config.ai.minQueryDuration_ms;
 
 	console.log("Options from config.json:");
@@ -217,7 +217,7 @@ async function main() {
 	console.log("openAiModel:", openAiModel);
 	console.log("devtools:", devtools);
 	console.log("recipeDisplayDuration_ms:", recipeDisplayDuration_ms);
-	console.log("aiSystem:", OpenAICocktailBot.AISystem[aiSystem]);
+	console.log("aiSystem:", OpenRouterCocktailBot.AISystem[aiSystem]);
 	console.log("openAiQueryDuration_ms", openAiQueryDuration_ms);
 
 	// set up hardware buttons and LEDs
@@ -238,17 +238,15 @@ async function main() {
 	let cocktailDispenser = new CocktailDispenser();
 	const ingredients = cocktailDispenser.getIngredientList();
  
-	// set up OpenAI cocktail recipe generator
-	let bot = new OpenAICocktailBot.OpenAICocktailBot("alcohol", ingredients, aiSystem, { 
-		apiKey: process.env.OPENAI_API_KEY, 
-		organization: process.env.OPENAI_ORGANIZATION, 
-		model: openAiModel		// from config.json
+	// set up OpenRouter cocktail recipe generator
+	let bot = new OpenRouterCocktailBot.OpenRouterCocktailBot("alcohol", ingredients, aiSystem, { 
+		apiKey: process.env.OPENROUTER_API_KEY
 	});
 
 	// AI cocktail
 	buttons.onButton1 = async () => {
 		
-		await AICocktail(buttons, server, cocktailDispenser, bot, recipeDisplayDuration_ms, openAiQueryDuration_ms);
+		await AICocktail(buttons, server, cocktailDispenser, bot, openAiModel, recipeDisplayDuration_ms, openAiQueryDuration_ms);
 	};
 
 	// non-alcoholic cocktail
@@ -295,7 +293,7 @@ async function main() {
 			case "f12": cocktailDispenser.togglePump(11); break;
 
 			case "a":		// AI cocktail
-				await AICocktail(buttons, server, cocktailDispenser, bot, recipeDisplayDuration_ms, openAiQueryDuration_ms);
+				await AICocktail(buttons, server, cocktailDispenser, bot, openAiModel, recipeDisplayDuration_ms, openAiQueryDuration_ms);
 			break;
 	
 			case "r":		// random with alcohol

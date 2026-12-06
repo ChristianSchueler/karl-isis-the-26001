@@ -114,11 +114,12 @@ Label the array of ingredients as "ingredients".
 Add an extra filed on the JSON object for the cocktail name (labeled "name") containing the cocktail name.
 `
 
-// basic configuration for OpenAI API, like credentials and used model
-export interface OpenAIConfig {
-    apiKey: string;             // from https://platform.openai.com/api-keys
-    organization?: string;      // from https://platform.openai.com/account/organization
-    model?: string;             // e.g. gpt-3.5-turbo-1106
+// OpenRouter API endpoint, OpenAI compatible, thus we can use the openai package
+const openRouterBaseURL = "https://openrouter.ai/api/v1";
+
+// basic configuration for OpenRouter API, like credentials
+export interface OpenRouterConfig {
+    apiKey: string;             // from https://openrouter.ai/settings/keys
 };
 
 // a structured output format data type for OpenAI, see https://platform.openai.com/docs/guides/structured-outputs?lang=node.js
@@ -127,22 +128,21 @@ const AICocktailRecipe = z.object({
     name: z.string(),
     });
 
-/** @class OpenAICocktailBot
+/** @class OpenRouterCocktailBot
  * 
- * Creates ChatGPT prompts and requests to OpenAI API.
+ * Creates AI prompts and requests to OpenRouter API. The model is chosen per request.
  */
-export class OpenAICocktailBot {
+export class OpenRouterCocktailBot {
     name: string = "";			                    // unique name, used for writing files to disk
     ingredients: string[];                          // oredred list of ingredients
     system: string = "You are a cocktail bot.";     // describes the cocktail bot, 'system' field of chatgpt
-    openAI: OpenAI;                                 // manages open ai requests
-    model: string;                                  // openai model to be used, eg. gpt-4
+    openRouter: OpenAI;                             // manages OpenRouter requests (OpenAI compatible client)
     messages: Array<OpenAI.Chat.ChatCompletionMessageParam> = [];                        // holds the conversion messages and roles, see chatgpt
     aiSystem: AISystem;                             //
 	
-    constructor(name: string, ingredients: string[], aiSystem: AISystem, openAIConfig: OpenAIConfig) {
+    constructor(name: string, ingredients: string[], aiSystem: AISystem, openRouterConfig: OpenRouterConfig) {
 
-        console.log(`OpenAICocktailBot '${name}' constructing...`);
+        console.log(`OpenRouterCocktailBot '${name}' constructing...`);
 
         this.aiSystem = aiSystem;
         this.name = name;
@@ -159,24 +159,22 @@ export class OpenAICocktailBot {
             case AISystem.StructuredOutput2024: this.system = karlIsisSystemStructuredOutput2024; break;
         }
 
-        this.model = openAIConfig.model ?? "gpt-3.5-turbo-1106";    // defaults to latest gpt-3 turbo
-
         // initialize the system description
         this.reset();
 
-        // build and set up OpenAI interface
-        this.openAI = new OpenAI({
-            apiKey: openAIConfig.apiKey,
-            organization: openAIConfig.organization
+        // build and set up OpenRouter interface
+        this.openRouter = new OpenAI({
+            baseURL: openRouterBaseURL,
+            apiKey: openRouterConfig.apiKey
         });
 
-        console.log(`OpenAICocktailBot '${name}' constructed.`);
+        console.log(`OpenRouterCocktailBot '${name}' constructed.`);
     }
 
     // resets the chat messages to initial state, thus startig over the bot conversion
     reset() {
 
-        console.log(`OpenAICocktailBot '${this.name}' resetting.`);
+        console.log(`OpenRouterCocktailBot '${this.name}' resetting.`);
 
         // set up chat messages, start with system message decribing the bot
         this.messages = [{
@@ -185,8 +183,8 @@ export class OpenAICocktailBot {
         }];
     }
 
-    // build a OpenAI chat request object from previous conversation
-     createChatRequest(): OpenAI.Chat.Completions.ChatCompletionCreateParamsNonStreaming  {
+    // build a chat request object from previous conversation, using the given model, e.g. openai/gpt-4o-mini
+     createChatRequest(model: string): OpenAI.Chat.Completions.ChatCompletionCreateParamsNonStreaming  {
 
         //openai.chat.completions.ChatRe 
         
@@ -206,11 +204,11 @@ export class OpenAICocktailBot {
             content: ""
         }];*/
 
-        if (global.debug) console.log(`OpenAICocktailBot '${this.name}' request: ${util.inspect(this.messages)}`);
+        if (global.debug) console.log(`OpenRouterCocktailBot '${this.name}' request: ${util.inspect(this.messages)}`);
 
         // basic request consists of the used model and the message from the past, i.e. a chat
         let result: OpenAI.Chat.Completions.ChatCompletionCreateParams = {
-            model: this.model,
+            model: model,
             messages: this.messages
         }
 
@@ -223,10 +221,10 @@ export class OpenAICocktailBot {
         return result;
     }
 
-    // creates a cocktail recipe via OpenAI
-    async pourMeADrink(): Promise<CocktailRecipe> {
+    // creates a cocktail recipe via OpenRouter, using the given model, e.g. openai/gpt-4o-mini
+    async pourMeADrink(model: string): Promise<CocktailRecipe> {
 
-        console.log(`OpenAICocktailBot '${this.name}' pour me a drink...`);
+        console.log(`OpenRouterCocktailBot '${this.name}' pour me a drink using model '${model}'...`);
 
         // request a drink
         this.messages.push({
@@ -235,9 +233,9 @@ export class OpenAICocktailBot {
         });
 
         // this uses the messages to form a request
-        let request = this.createChatRequest();
+        let request = this.createChatRequest(model);
         
-        console.log("Waiting for OpenAI GTP API reply...");
+        console.log("Waiting for OpenRouter API reply...");
 
         try {
 
@@ -251,7 +249,7 @@ export class OpenAICocktailBot {
 
             // for new 2024 structured output system, make it quick and return
             if (this.aiSystem == AISystem.StructuredOutput2024) {
-                const parsedCompletion = await this.openAI.chat.completions.parse(request);
+                const parsedCompletion = await this.openRouter.chat.completions.parse(request);
                 parsedRecipe = parsedCompletion.choices[0].message.parsed as unknown as CocktailRecipe;
 
                 if (global.debug) console.log("parsed recipe:", parsedRecipe);
@@ -269,9 +267,9 @@ export class OpenAICocktailBot {
             }
             else {
     
-                const completion = await this.openAI.chat.completions.create(request) as ChatCompletion;          // query OpenAI, that might take a few secs
+                const completion = await this.openRouter.chat.completions.create(request) as ChatCompletion;          // query OpenRouter, that might take a few secs
             
-                console.log(`OpenAICocktailBot '${this.name}' completion returned successfully.`);
+                console.log(`OpenRouterCocktailBot '${this.name}' completion returned successfully.`);
 
                 // parse and interpret the result
                 result = completion.choices[0].message;
@@ -316,7 +314,7 @@ export class OpenAICocktailBot {
 
 		} catch (err) {
 
-            if (global.debug) console.log("OpenAI GPT error:", err);
+            if (global.debug) console.log("OpenRouter error:", err);
 
             // https://github.com/openai/openai-node
             if (err instanceof OpenAI.APIError) { 
@@ -328,7 +326,7 @@ export class OpenAICocktailBot {
                 }
             }
 
-            console.log(`OpenAICocktailBot '${this.name}' error during OpenAI request: ${err}. We'll pour you a random alcoholic drink instead.`);
+            console.log(`OpenRouterCocktailBot '${this.name}' error during OpenRouter request: ${err}. We'll pour you a random alcoholic drink instead.`);
             return CocktailRecipe.randomRecipe(true, 2, 4);
         }
     }

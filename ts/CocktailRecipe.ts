@@ -55,7 +55,7 @@ export class CocktailRecipe implements ICocktailRecipe {
     // return a random recipe
     // minAlc and maxAlc: range of amount of alcohol in drink
     static randomRecipe(alcohol: boolean = true, minAlc?: number, maxAlc?: number): CocktailRecipe {
-        console.log(`OpenAICocktailBot creating random cocktail...`);
+        console.log(`OpenRouterCocktailBot creating random cocktail...`);
 
         minAlc ??= 2;
         maxAlc ??= 4;
