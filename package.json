@@ -16,7 +16,8 @@
     "start": "node ./dist/ts/index.js",
     "startui": "electron ./dist/ts/index.js",
     "rebuild": "npm rebuild",
-    "electron-rebuild": "electron-rebuild"
+    "electron-rebuild": "electron-rebuild",
+    "buildall": "tsc && cd ui && npm run build"
   },
   "author": "Christian Schueler",
   "license": "ISC",

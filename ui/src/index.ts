@@ -45,6 +45,13 @@ socket.on("setSelectedModel", (model: AIModel) => {
   app.setSelectedModel(model);
 });
 
+// the flow starts over: clear model and strength selection
+socket.on("resetSelection", () => { 
+  console.log("Karl-Isis: socket.io resetSelection");
+
+  app.resetSelection();
+});
+
 // we recieved a recipe from the server via socket.io
 socket.on("showScreen", ( screen: string) => { 
   console.log("Karl-Isis: socket.io showScreen: ", screen);
@@ -164,6 +171,12 @@ export class Application {
     logo.src = model.logo;
 
     document.querySelector(".content .screen3 .selected-model-name")!.textContent = model.name;
+  }
+
+  // clear model and strength selection (radio buttons on screen1 and screen2)
+  resetSelection() {
+    const radios = document.querySelectorAll<HTMLInputElement>('.content input[name="model"], .content input[name="strength"]');
+    for (const radio of radios) radio.checked = false;
   }
 
   showScreen(screen: string) {
