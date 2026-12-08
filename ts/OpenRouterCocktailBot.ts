@@ -132,11 +132,11 @@ First, only if regular or strong, select 1 or more alcoholic ingredients exclusi
 If regular select the sum of all alcoholic ingredients to be 2 cl. If strong select the sum of all alcoholic ingredients to be 4 cl.
 Second, select two to eight non-alcoholic ingredients exclusively from the following list: ananas juice, cherry juice, orange juice, bitter lemon, tonic water, herbal lemonade, bitter orange sirup, soda.
 Select the sum of all non-alcoholic ingredients to be between 2 cl and 16 cl.
-Third, select a fancy cocktail name, preferably a nerdy wordplay with cocktails, robots, technology, coding, AI and geek stuff. Don't output the same cocktail name twice. You are allowed to invent new words.
+Third, select a fancy cocktail name, preferably a nerdy wordplay with cocktails, robots, technology, coding, AI and geek stuff. Adult language and NSFW are ok. Don't output the same cocktail name twice. You are allowed to invent new words.
 Format your response as JSON. Return an array with 12 elements as numbers. The order of the ingredients in the array is: vodka, gin, rum, blue curacao, ananas juice, cherry juice, orange juice, bitter lemon, tonic water, herbal lemonade, bitter orange sirup, soda.
 This means as example: for 2 cl of vodka and 4 cl of orange juice return: 2, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0.
 Label the array of ingredients as "ingredients".
-Add an extra filed on the JSON object for the cocktail name (labeled "name") containing the cocktail name.
+Add an extra field on the JSON object for the cocktail name (labeled "name") containing the cocktail name.
 `
 
 // OpenRouter API endpoint, OpenAI compatible, thus we can use the openai package
