@@ -255,6 +255,11 @@ html, body {
 	text-align: left;
 }
 
+/* random screen: longer text, several lines, so start higher */
+.content .screen3a h1 {
+	top: 22%;
+}
+
 /* ----- screen 4 ----- */
 
 .content .screen4 .drink-status {
