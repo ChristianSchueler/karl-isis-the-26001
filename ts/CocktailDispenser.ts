@@ -2,6 +2,7 @@
 
 import { IngredientPump } from './IngredientPump.js';
 import { CocktailRecipe, ICocktailRecipe } from './CocktailRecipe.js';
+import { sleep } from './sleep.js';
 
 /** @class CocktailDispenser
 */
@@ -39,7 +40,13 @@ export class CocktailDispenser {
 	motorGpioMap: { motorNo: number, gpioNumber1: number, pinNumber1: number, gpioNumber2: number, pinNumber2: number }[] = [
 		{ motorNo: 1, gpioNumber1: 10, pinNumber1: 19, gpioNumber2: 9, pinNumber2: 21 }];
 	
-	constructor() {
+	switchTimeout_ms: number;					// default for dispenseRecipeSafe: minimum time between switching on two pumps
+	maxParallelPumps: number;					// default for dispenseRecipeSafe: maximum number of pumps running at the same time
+
+	constructor(switchTimeout_ms: number = 0, maxParallelPumps: number = 12) {
+
+		this.switchTimeout_ms = switchTimeout_ms;
+		this.maxParallelPumps = maxParallelPumps;
 
 		this.pumps = [];
 		
@@ -84,6 +91,64 @@ export class CocktailDispenser {
 		}));
 
 		console.log(`Recipe '${recipe.name}' dispensed.`);
+	}
+
+	// like dispenseRecipe, but protects the power supply from inrush currents:
+	// - at most maxParallelPumps pumps run at the same time
+	// - between switching on two pumps there are at least switchTimeout_ms (switching off is not limited)
+	// longest pump first: it runs while the short ones take turns, so the drink is done sooner
+	async dispenseRecipeSafe(recipe: CocktailRecipe, switchTimeout_ms: number = this.switchTimeout_ms, maxParallelPumps: number = this.maxParallelPumps) {
+
+		console.log(`Starting safe dispensing recipe '${recipe.name}' (switch timeout ${switchTimeout_ms} ms, max ${maxParallelPumps} pumps in parallel)...`);
+		console.log("Ingredients:", recipe.ingredients.join(" "));
+		console.log("Drink size:", recipe.size());
+
+		// job queue: all necessary pumps, longest (= largest amount, all pumps have the same flow) first
+		const queue: { pump: IngredientPump, amount: number }[] = [];
+		for (let index = 0; index < this.pumps.length; index++) {
+			const amount = recipe.ingredients[index];
+			if (amount > 0) queue.push({ pump: this.pumps[index], amount: amount });
+		}
+		queue.sort((a, b) => b.amount - a.amount);
+
+		const workerCount = Math.min(Math.max(1, Math.floor(maxParallelPumps)), queue.length);
+		const startTime = Date.now();
+		let nextSwitchOnAt = startTime;		// earliest time the next pump may be switched on
+		let aborted = false;				// set on error: workers stop taking new jobs
+
+		const elapsed = () => ((Date.now() - startTime) / 1000).toFixed(1) + " s";
+
+		// a worker takes jobs from the queue until it's empty, so never more than workerCount pumps run
+		const worker = async () => {
+			while (!aborted && queue.length > 0) {
+				const job = queue.shift()!;
+
+				// reserve a switch-on time slot. no await in between, so no two workers get the same slot
+				const switchOnAt = Math.max(Date.now(), nextSwitchOnAt);
+				nextSwitchOnAt = switchOnAt + switchTimeout_ms;
+				await sleep(switchOnAt - Date.now());
+				if (aborted) return;
+
+				console.log(`[${elapsed()}] switching on ${job.pump.name} (${job.amount} cl)`);
+				await job.pump.dispense(job.amount);		// duration counts from actual switch-on
+				console.log(`[${elapsed()}] ${job.pump.name} switched off`);
+			}
+		};
+
+		try {
+			await Promise.all(Array.from({ length: workerCount }, () => worker()));
+		}
+		catch (err) {
+			// safety: never leave a pump running after an error
+			aborted = true;
+			console.log(`Error during safe dispensing recipe '${recipe.name}': ${err}. Stopping all pumps.`);
+			for (const pump of this.pumps) {
+				try { await pump.stop(); } catch (stopErr) { console.log(`Could not stop pump ${pump.name}: ${stopErr}`); }
+			}
+			throw err;
+		}
+
+		console.log(`Recipe '${recipe.name}' dispensed in ${elapsed()}.`);
 	}
 
 	// return a list of all ingredients available

@@ -19,6 +19,10 @@ export interface Config {
 		devtools: boolean;						// show devtools in Electron
 		recipeDisplayDuration_ms: number;		// how long should we wait after showing the recipe
 	};
+	dispenser: {
+		switchTimeout_ms: number;				// minimum time between switching on two pumps (inrush current)
+		maxParallelPumps: number;				// maximum number of pumps running at the same time
+	};
 	ai: {
 		model: string;							// used model for inference, e.g. gpt-4o-mini
 		aiSystem: string;						// JsonResult, ListResult, PreventAlcoholicGpt, ChatGpt2024

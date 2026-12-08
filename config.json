@@ -5,6 +5,10 @@
 		"devtools": false,
 		"recipeDisplayDuration_ms": 20000
 	},
+	"dispenser": {
+		"switchTimeout_ms": 500,
+		"maxParallelPumps": 3
+	},
 	"ai": {
 		"model": "openai/gpt-4o-mini",
 		"aiSystem": "KarlIsis26001",

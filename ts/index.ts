@@ -104,7 +104,7 @@ async function AICocktail(server: KarlIsisServer, cocktailDispenser: CocktailDis
 		server.showScreen("screen4");
 
 		// et voilà
-		await cocktailDispenser.dispenseRecipe(recipe); 
+		await cocktailDispenser.dispenseRecipeSafe(recipe); 
 
 		// move to enjoy screen
 		server.showScreen("screen5");
@@ -152,7 +152,7 @@ async function RandomCocktail(alcohol: boolean, server: KarlIsisServer, cocktail
 		server.showScreen("screen4");
 
 		// et voilà
-		await cocktailDispenser.dispenseRecipe(recipe);
+		await cocktailDispenser.dispenseRecipeSafe(recipe);
 
 		// move to enjoy screen
 		server.showScreen("screen5");
@@ -210,9 +210,11 @@ async function main() {
 	console.log("recipeDisplayDuration_ms:", recipeDisplayDuration_ms);
 	console.log("aiSystem:", OpenRouterCocktailBot.AISystem[aiSystem]);
 	console.log("aiQueryDuration_ms", aiQueryDuration_ms);
+	console.log("dispenser.switchTimeout_ms:", config.dispenser.switchTimeout_ms);
+	console.log("dispenser.maxParallelPumps:", config.dispenser.maxParallelPumps);
 
 	// set up dispenser hardware (before the server, UI events need it)
-	let cocktailDispenser = new CocktailDispenser();
+	let cocktailDispenser = new CocktailDispenser(config.dispenser.switchTimeout_ms, config.dispenser.maxParallelPumps);
 	const ingredients = cocktailDispenser.getIngredientList();
  
 	// set up OpenRouter cocktail recipe generator
@@ -273,8 +275,6 @@ async function main() {
 
 	// start web server
 	await server.start();
-	// TODO: problem here, socket might not already connected!
-	// hint: when server has started, socket get's connected and moves automatically to "screen1"
 
 	console.log("f1...f12 start/stop dispensing");
 	console.log("a        AI cocktail");
