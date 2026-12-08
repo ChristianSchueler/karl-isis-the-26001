@@ -10,35 +10,32 @@ export class CocktailDispenser {
 	maxDrinkSize_cl: number = 20;			    // maximum drink size in cl, i.e. a cup
 	pumps: IngredientPump[];					// hlding the interface to the liquid dispenser pumps
 	drinkRepository: { name: string; isAlcohol: boolean; pumpNumber: number }[] = [
-		{ name: 'vodka', 				isAlcohol: true, pumpNumber: 1 },
-		{ name: 'gin', 					isAlcohol: true, pumpNumber: 2 },
-		{ name: 'rum', 					isAlcohol: true, pumpNumber: 3 },
-		{ name: 'blue curacao', 		isAlcohol: true, pumpNumber: 4 },
-		{ name: 'ananas juice', 		isAlcohol: false, pumpNumber: 5 },
-		{ name: 'cherry juice', 		isAlcohol: false, pumpNumber: 6 },
-		{ name: 'orange juice', 		isAlcohol: false, pumpNumber: 7 },
-		{ name: 'bitter lemon', 		isAlcohol: false, pumpNumber: 8 },
-		{ name: 'tonic water', 			isAlcohol: false, pumpNumber: 9 },				
-		{ name: 'herbal lemonade', 		isAlcohol: false, pumpNumber: 10 },
-		{ name: 'bitter orange sirup', 	isAlcohol: false, pumpNumber: 11 },
-		{ name: 'soda', 				isAlcohol: false, pumpNumber: 12 }];
+		{ name: 'vodka', 				isAlcohol: true, 	pumpNumber: 1 },
+		{ name: 'gin', 					isAlcohol: true, 	pumpNumber: 2 },
+		{ name: 'rum', 					isAlcohol: true, 	pumpNumber: 3 },
+		{ name: 'blue curacao', 		isAlcohol: true, 	pumpNumber: 4 },
+		{ name: 'ananas juice', 		isAlcohol: false, 	pumpNumber: 5 },
+		{ name: 'cherry juice', 		isAlcohol: false, 	pumpNumber: 6 },
+		{ name: 'orange juice', 		isAlcohol: false, 	pumpNumber: 7 },
+		{ name: 'bitter lemon', 		isAlcohol: false, 	pumpNumber: 8 },
+		{ name: 'tonic water', 			isAlcohol: false, 	pumpNumber: 9 },
+		{ name: 'herbal lemonade', 		isAlcohol: false, 	pumpNumber: 10 },
+		{ name: 'bitter orange sirup', 	isAlcohol: false, 	pumpNumber: 11 },
+		{ name: 'soda', 				isAlcohol: false, 	pumpNumber: 12 }];
 	// this is the wiring between raspi and relais and pumps
-	pumpGpioMap: { pumpNo: number, relaisNumber: number, gpioNumber: number, pinNumber: number }[] = [
-		{ pumpNo: 1, relaisNumber: 1, gpioNumber: 2, pinNumber: 3 },
-		{ pumpNo: 2, relaisNumber: 2, gpioNumber: 3, pinNumber: 5 },
-		{ pumpNo: 3, relaisNumber: 3, gpioNumber: 4, pinNumber: 7 },
-		{ pumpNo: 4, relaisNumber: 4, gpioNumber: 17, pinNumber: 11 },
-		{ pumpNo: 5, relaisNumber: 5, gpioNumber: 27, pinNumber: 5 },
-		{ pumpNo: 6, relaisNumber: 6, gpioNumber: 22, pinNumber: 13 },
-		{ pumpNo: 7, relaisNumber: 16, gpioNumber: 10, pinNumber: 40 },
-		{ pumpNo: 8, relaisNumber: 15, gpioNumber: 9, pinNumber: 38 },
-		{ pumpNo: 9, relaisNumber: 13, gpioNumber: 11, pinNumber: 37 },
-		{ pumpNo: 10, relaisNumber: 14, gpioNumber: 0, pinNumber: 36 },
-        { pumpNo: 11, relaisNumber: 12, gpioNumber: 5, pinNumber: 33 },
-        { pumpNo: 12, relaisNumber: 11, gpioNumber: 6, pinNumber: 33 }];
-	// wiring between raspi and motor controller
-	motorGpioMap: { motorNo: number, gpioNumber1: number, pinNumber1: number, gpioNumber2: number, pinNumber2: number }[] = [
-		{ motorNo: 1, gpioNumber1: 10, pinNumber1: 19, gpioNumber2: 9, pinNumber2: 21 }];
+	pumpGpioMap: { pumpNo: number, gpioNumber: number }[] = [
+		{ pumpNo: 1, 	gpioNumber: 2 },
+		{ pumpNo: 2, 	gpioNumber: 3 },
+		{ pumpNo: 3, 	gpioNumber: 4 },
+		{ pumpNo: 4, 	gpioNumber: 17 },
+		{ pumpNo: 5, 	gpioNumber: 27 },
+		{ pumpNo: 6, 	gpioNumber: 22 },
+		{ pumpNo: 7, 	gpioNumber: 10 },
+		{ pumpNo: 8, 	gpioNumber: 9 },
+		{ pumpNo: 9, 	gpioNumber: 11 },
+		{ pumpNo: 10, 	gpioNumber: 0 },
+        { pumpNo: 11, 	gpioNumber: 5 },
+        { pumpNo: 12, 	gpioNumber: 6 }];
 	
 	switchTimeout_ms: number;					// default for dispenseRecipeSafe: minimum time between switching on two pumps
 	maxParallelPumps: number;					// default for dispenseRecipeSafe: maximum number of pumps running at the same time
