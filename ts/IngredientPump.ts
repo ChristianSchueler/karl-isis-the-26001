@@ -13,7 +13,7 @@ import { Gpio } from './GpioProvider.js';
 // aka dispenser
 // @todo rename to Dispenser
 export class IngredientPump {
-	static flow_ml_m: number = 109;			// fluid flow in ml per minute, MEASURE!
+	flow_ml_min: number = 109;				// fluid flow in ml per minute, MEASURE! set per pump from config
 	static amountInTubes_ml: number = 50;
 	name: string = "ingredient";			// unique name
 	description: string = "";				// screen description
@@ -22,13 +22,14 @@ export class IngredientPump {
 	pin: Gpio;								// interface to GPIO using onoff
 	isDispensing: boolean = false;
 	
-	constructor(name: string, isAlcohol: boolean, gpioId: number, pumpNo: number) {
+	constructor(name: string, isAlcohol: boolean, gpioId: number, pumpNo: number, flow_ml_min: number) {
 		
 		this.name = name;
+		this.flow_ml_min = flow_ml_min;
 		//this.description = ...
 		this.isAlcohol = isAlcohol;
 		this.gpioId = gpioId;
-		console.log(`Pump ${pumpNo} - Ingredient: ${name}, ${isAlcohol ? `alcohol` : `no alcohol`}, GPIO ID: ${gpioId}`);
+		console.log(`Pump ${pumpNo} - Ingredient: ${name}, ${isAlcohol ? `alcohol` : `no alcohol`}, GPIO ID: ${gpioId}, flow: ${flow_ml_min} ml/min`);
 
 		this.pin = new Gpio(gpioId, 'out');		// open GPIO with given number (not: pin number!) for output
 		this.pin.writeSync(Gpio.HIGH);		// disable by default
@@ -36,8 +37,13 @@ export class IngredientPump {
 	}
 	
 	// dispense given amount of liquid in ml
+	// how long the pump has to run for the given amount
+	duration_ms(dose_cl: number): number {
+		return dose_cl*10 / (this.flow_ml_min / 60) * 1000;
+	}
+
 	async dispense(dose_cl: number) {
-		let duration_ms = dose_cl*10 / (IngredientPump.flow_ml_m / 60) * 1000;
+		let duration_ms = this.duration_ms(dose_cl);
 
 		console.log(`Dispensing ${dose_cl} cl of ${this.name } over ${(duration_ms/1000.).toPrecision(3)} s...`);
 		

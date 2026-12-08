@@ -9,6 +9,20 @@
 		"switchTimeout_ms": 500,
 		"maxParallelPumps": 3
 	},
+	"drinkRepository": [
+		{ "name": "vodka", "isAlcohol": true, "pumpNumber": 1, "flow_ml_min": 109 },
+		{ "name": "gin", "isAlcohol": true, "pumpNumber": 2, "flow_ml_min": 109 },
+		{ "name": "rum", "isAlcohol": true, "pumpNumber": 3, "flow_ml_min": 109 },
+		{ "name": "blue curacao", "isAlcohol": true, "pumpNumber": 4, "flow_ml_min": 109 },
+		{ "name": "ananas juice", "isAlcohol": false, "pumpNumber": 5, "flow_ml_min": 109 },
+		{ "name": "cherry juice", "isAlcohol": false, "pumpNumber": 6, "flow_ml_min": 109 },
+		{ "name": "orange juice", "isAlcohol": false, "pumpNumber": 7, "flow_ml_min": 109 },
+		{ "name": "bitter lemon", "isAlcohol": false, "pumpNumber": 8, "flow_ml_min": 109 },
+		{ "name": "tonic water", "isAlcohol": false, "pumpNumber": 9, "flow_ml_min": 109 },
+		{ "name": "herbal lemonade", "isAlcohol": false, "pumpNumber": 10, "flow_ml_min": 109 },
+		{ "name": "bitter orange sirup", "isAlcohol": false, "pumpNumber": 11, "flow_ml_min": 109 },
+		{ "name": "soda", "isAlcohol": false, "pumpNumber": 12, "flow_ml_min": 109 }
+	],
 	"ai": {
 		"model": "openai/gpt-4o-mini",
 		"aiSystem": "KarlIsis26001",

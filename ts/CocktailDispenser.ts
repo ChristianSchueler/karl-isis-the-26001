@@ -3,25 +3,28 @@
 import { IngredientPump } from './IngredientPump.js';
 import { CocktailRecipe, ICocktailRecipe } from './CocktailRecipe.js';
 import { sleep } from './sleep.js';
+import { IngredientConfig } from './Config.js';
 
 /** @class CocktailDispenser
 */
 export class CocktailDispenser {
 	maxDrinkSize_cl: number = 20;			    // maximum drink size in cl, i.e. a cup
 	pumps: IngredientPump[];					// hlding the interface to the liquid dispenser pumps
-	drinkRepository: { name: string; isAlcohol: boolean; pumpNumber: number }[] = [
-		{ name: 'vodka', 				isAlcohol: true, 	pumpNumber: 1 },
-		{ name: 'gin', 					isAlcohol: true, 	pumpNumber: 2 },
-		{ name: 'rum', 					isAlcohol: true, 	pumpNumber: 3 },
-		{ name: 'blue curacao', 		isAlcohol: true, 	pumpNumber: 4 },
-		{ name: 'ananas juice', 		isAlcohol: false, 	pumpNumber: 5 },
-		{ name: 'cherry juice', 		isAlcohol: false, 	pumpNumber: 6 },
-		{ name: 'orange juice', 		isAlcohol: false, 	pumpNumber: 7 },
-		{ name: 'bitter lemon', 		isAlcohol: false, 	pumpNumber: 8 },
-		{ name: 'tonic water', 			isAlcohol: false, 	pumpNumber: 9 },
-		{ name: 'herbal lemonade', 		isAlcohol: false, 	pumpNumber: 10 },
-		{ name: 'bitter orange sirup', 	isAlcohol: false, 	pumpNumber: 11 },
-		{ name: 'soda', 				isAlcohol: false, 	pumpNumber: 12 }];
+	drinkRepository: IngredientConfig[];		// ingredients in use, in recipe order: from config.json or the default below
+	// default drink repository: reference for config.json, fallback only when the constructor gets no drinkRepository (config.json requires one)
+	static defaultDrinkRepository: IngredientConfig[] = [
+		{ name: 'vodka', 				isAlcohol: true, 	pumpNumber: 1, flow_ml_min: 109 },
+		{ name: 'gin', 					isAlcohol: true, 	pumpNumber: 2, flow_ml_min: 109 },
+		{ name: 'rum', 					isAlcohol: true, 	pumpNumber: 3, flow_ml_min: 109 },
+		{ name: 'blue curacao', 		isAlcohol: true, 	pumpNumber: 4, flow_ml_min: 109 },
+		{ name: 'ananas juice', 		isAlcohol: false, 	pumpNumber: 5, flow_ml_min: 109 },
+		{ name: 'cherry juice', 		isAlcohol: false, 	pumpNumber: 6, flow_ml_min: 109 },
+		{ name: 'orange juice', 		isAlcohol: false, 	pumpNumber: 7, flow_ml_min: 109 },
+		{ name: 'bitter lemon', 		isAlcohol: false, 	pumpNumber: 8, flow_ml_min: 109 },
+		{ name: 'tonic water', 			isAlcohol: false, 	pumpNumber: 9, flow_ml_min: 109 },
+		{ name: 'herbal lemonade', 		isAlcohol: false, 	pumpNumber: 10, flow_ml_min: 109 },
+		{ name: 'bitter orange sirup', 	isAlcohol: false, 	pumpNumber: 11, flow_ml_min: 109 },
+		{ name: 'soda', 				isAlcohol: false, 	pumpNumber: 12, flow_ml_min: 109 }];
 	// this is the wiring between raspi and relais and pumps
 	pumpGpioMap: { pumpNo: number, gpioNumber: number }[] = [
 		{ pumpNo: 1, 	gpioNumber: 2 },
@@ -40,24 +43,53 @@ export class CocktailDispenser {
 	switchTimeout_ms: number;					// default for dispenseRecipeSafe: minimum time between switching on two pumps
 	maxParallelPumps: number;					// default for dispenseRecipeSafe: maximum number of pumps running at the same time
 
-	constructor(switchTimeout_ms: number = 0, maxParallelPumps: number = 12) {
+	constructor(switchTimeout_ms: number = 0, maxParallelPumps: number = 12, drinkRepository?: IngredientConfig[]) {
 
 		this.switchTimeout_ms = switchTimeout_ms;
 		this.maxParallelPumps = maxParallelPumps;
 
+		// drink repository from config.json (mandatory there), the default only if none given
+		if (drinkRepository && drinkRepository.length > 0) {
+			console.log("Using drink repository from config.json.");
+			this.drinkRepository = drinkRepository;
+		}
+		else {
+			console.log("No drink repository given, using default drink repository.");
+			this.drinkRepository = CocktailDispenser.defaultDrinkRepository;
+		}
+
+		// a wrong repository pours the wrong drinks: refuse to start
+		this.validateDrinkRepository(this.drinkRepository);
+
 		this.pumps = [];
 		
-		for (let index in this.drinkRepository) {
-			// pump responsible for this ingredient
-			let pumpNumber = this.drinkRepository[index].pumpNumber;
-			
-			// find punp GPIO definition
-			let pumpGpio = this.pumpGpioMap.find(x => x.pumpNo === pumpNumber);
-			if (pumpGpio !== undefined) {
-				let p = new IngredientPump(this.drinkRepository[index].name, this.drinkRepository[index].isAlcohol, pumpGpio.gpioNumber, pumpNumber);
-				this.pumps.push(p);
-			}
-			else { console.warn(`Setup drink: #${index}: pump number #${pumpNumber} undefined! Skipping.`); }
+		for (const drink of this.drinkRepository) {
+			// find pump GPIO definition, exists: checked by validateDrinkRepository
+			const pumpGpio = this.pumpGpioMap.find(x => x.pumpNo === drink.pumpNumber)!;
+			this.pumps.push(new IngredientPump(drink.name, drink.isAlcohol, pumpGpio.gpioNumber, drink.pumpNumber, drink.flow_ml_min));
+		}
+	}
+
+	// throws if the drink repository is invalid: recipe index and pump must match exactly
+	validateDrinkRepository(drinkRepository: IngredientConfig[]) {
+
+		const errors: string[] = [];
+		const usedPumps = new Set<number>();
+
+		drinkRepository.forEach((drink, index) => {
+			const where = `drinkRepository[${index}] '${drink?.name}'`;
+
+			if (typeof drink?.name != "string" || drink.name.trim() == "") errors.push(`${where}: name missing`);
+			if (typeof drink?.isAlcohol != "boolean") errors.push(`${where}: isAlcohol must be true or false`);
+			if (!(typeof drink?.flow_ml_min == "number" && drink.flow_ml_min > 0)) errors.push(`${where}: flow_ml_min must be a number > 0`);
+
+			if (!this.pumpGpioMap.some(x => x.pumpNo === drink?.pumpNumber)) errors.push(`${where}: pumpNumber ${drink?.pumpNumber} does not exist`);
+			else if (usedPumps.has(drink.pumpNumber)) errors.push(`${where}: pumpNumber ${drink.pumpNumber} used twice`);
+			else usedPumps.add(drink.pumpNumber);
+		});
+
+		if (errors.length > 0) {
+			throw new Error("Invalid drink repository in config.json:\n  " + errors.join("\n  "));
 		}
 	}
 	
@@ -100,13 +132,13 @@ export class CocktailDispenser {
 		console.log("Ingredients:", recipe.ingredients.join(" "));
 		console.log("Drink size:", recipe.size());
 
-		// job queue: all necessary pumps, longest (= largest amount, all pumps have the same flow) first
-		const queue: { pump: IngredientPump, amount: number }[] = [];
+		// job queue: all necessary pumps, longest running time (amount / flow of the pump) first
+		const queue: { pump: IngredientPump, amount: number, duration_ms: number }[] = [];
 		for (let index = 0; index < this.pumps.length; index++) {
 			const amount = recipe.ingredients[index];
-			if (amount > 0) queue.push({ pump: this.pumps[index], amount: amount });
+			if (amount > 0) queue.push({ pump: this.pumps[index], amount: amount, duration_ms: this.pumps[index].duration_ms(amount) });
 		}
-		queue.sort((a, b) => b.amount - a.amount);
+		queue.sort((a, b) => b.duration_ms - a.duration_ms);
 
 		const workerCount = Math.min(Math.max(1, Math.floor(maxParallelPumps)), queue.length);
 		const startTime = Date.now();

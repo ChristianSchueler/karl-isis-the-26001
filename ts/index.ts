@@ -214,7 +214,7 @@ async function main() {
 	console.log("dispenser.maxParallelPumps:", config.dispenser.maxParallelPumps);
 
 	// set up dispenser hardware (before the server, UI events need it)
-	let cocktailDispenser = new CocktailDispenser(config.dispenser.switchTimeout_ms, config.dispenser.maxParallelPumps);
+	let cocktailDispenser = new CocktailDispenser(config.dispenser.switchTimeout_ms, config.dispenser.maxParallelPumps, config.drinkRepository);
 	const ingredients = cocktailDispenser.getIngredientList();
  
 	// set up OpenRouter cocktail recipe generator
