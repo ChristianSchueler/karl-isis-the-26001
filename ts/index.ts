@@ -91,9 +91,13 @@ async function AICocktail(server: KarlIsisServer, cocktailDispenser: CocktailDis
 		recipe = result[1] as CocktailRecipe;
 
 		console.log(recipe.toString(cocktailDispenser));
+
+		// AI failed (request error or invalid recipe): show the random screen and pour a random cocktail instead
 		if (!recipe.isValid()) {
-			console.log("error, invalid recipe, maybe wrong formatting by the AI model. I'll get you a random cocktail, respecting alcohol strength");
+			console.log("error, AI request failed or invalid recipe, maybe wrong formatting by the AI model. I'll get you a random cocktail, respecting alcohol strength");
+			server.showScreen("screen3a");
 			recipe = CocktailRecipe.randomRecipe(cocktailDispenser.drinkRepository, strength);
+			await sleep(aiQueryDuration_ms);		// give some time to read the random screen
 		}
 
 		// send recipe to UI

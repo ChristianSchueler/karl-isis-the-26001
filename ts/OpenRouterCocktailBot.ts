@@ -160,7 +160,7 @@ const AICocktailRecipe = z.object({
 export class OpenRouterCocktailBot {
     name: string = "";			                    // unique name, used for writing files to disk
     ingredients: string[];                          // oredred list of ingredient names, from drinkRepository
-    drinkRepository: IngredientConfig[];            // ordered ingredients with details, used for random fallback recipes
+    drinkRepository: IngredientConfig[];            // ordered ingredients with details
     system: string = "You are a cocktail bot.";     // describes the cocktail bot, 'system' field of chatgpt
     openRouter: OpenAI;                             // manages OpenRouter requests (OpenAI compatible client)
     messages: Array<OpenAI.Chat.ChatCompletionMessageParam> = [];                        // holds the conversion messages and roles, see chatgpt
@@ -344,8 +344,9 @@ export class OpenRouterCocktailBot {
                 }
             }
 
-            console.log(`OpenRouterCocktailBot '${this.name}' error during OpenRouter request: ${err}. We'll pour you a random drink instead, respecting alcohol strength.`);
-            return CocktailRecipe.randomRecipe(this.drinkRepository, strength);
+            // return an invalid (empty) recipe: the caller detects it, shows the random screen and pours a random cocktail
+            console.log(`OpenRouterCocktailBot '${this.name}' error during OpenRouter request: ${err}. Returning an empty recipe.`);
+            return new CocktailRecipe([], "");
         }
     }
 }
