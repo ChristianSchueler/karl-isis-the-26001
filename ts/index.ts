@@ -114,7 +114,8 @@ async function AICocktail(server: KarlIsisServer, cocktailDispenser: CocktailDis
 		// keep message with recipe visible for a configurable time (config.json: ui.recipeDisplayDuration_ms)
 		await sleep(recipeDisplayDuration_ms);
 
-		// back to start screen
+		// back to start screen, clear model and strength selection
+		server.resetSelection();
 		server.showScreen("screen1"); 
 	}
 	finally {
@@ -161,7 +162,8 @@ async function RandomCocktail(alcohol: boolean, server: KarlIsisServer, cocktail
 		// keep message with recipe visible for a configurable time (config.json: ui.recipeDisplayDuration_ms)
 		await sleep(recipeDisplayDuration_ms);
 
-		// back to start screen
+		// back to start screen, clear model and strength selection
+		server.resetSelection();
 		server.showScreen("screen1"); 
 	}
 	finally {
@@ -221,8 +223,10 @@ async function main() {
 	// create the server, hosting the html app
 	let server = new KarlIsisServer(config.ai.models);
 
+	let selectedModel: AIModel | undefined = undefined;			// AI model selected in UI, models come from config.json
+	let selectedStrength: OpenRouterCocktailBot.AlcoholStrength | undefined = undefined;		// alcohol strength selected in UI, no alc, regular, strong
+
 	// AI model selected in UI: remember it and move on to alcohol strength selection
-	let selectedModel: AIModel | undefined = undefined;
 	server.onModelSelected = (modelKey: string) => {
 		selectedModel = config.ai.models.find((m) => m.key == modelKey);
 
@@ -237,7 +241,6 @@ async function main() {
 	};
 
 	// alcohol strength selected in UI: let the selected AI model invent and dispense the cocktail (screen3 and following)
-	let selectedStrength: OpenRouterCocktailBot.AlcoholStrength | undefined = undefined;
 	server.onStrengthSelected = (strength: string) => {
 
 		if (!OpenRouterCocktailBot.alcoholStrengths.includes(strength as OpenRouterCocktailBot.AlcoholStrength)) {
@@ -256,6 +259,10 @@ async function main() {
 
 		// don't await: socket event handler, AICocktail runs on its own and is protected by busy flag
 		AICocktail(server, cocktailDispenser, bot, selectedModel.model, selectedStrength, recipeDisplayDuration_ms, aiQueryDuration_ms);
+
+		// selection is consumed, next run starts from scratch
+		selectedModel = undefined;
+		selectedStrength = undefined;
 	};
 
 	// back button in UI: currently only on screen2, back to AI model selection
@@ -263,6 +270,8 @@ async function main() {
 		console.log("Back to AI model selection.");
 		server.showScreen("screen1");
 	};
+
+	// start web server
 	await server.start();
 	// TODO: problem here, socket might not already connected!
 	// hint: when server has started, socket get's connected and moves automatically to "screen1"

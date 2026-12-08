@@ -9,6 +9,7 @@ export interface ServerToClientEvents {
     showScreen: (screen: string) => void;
     setModels: (models: AIModel[]) => void;      // selectable AI models from config.json
     setSelectedModel: (model: AIModel) => void;  // AI model selected by user, shown on screen3
+    resetSelection: () => void;                  // clear model and strength selection in the UI, flow starts over
   }
   
   export interface ClientToServerEvents {

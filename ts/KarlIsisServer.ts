@@ -135,6 +135,13 @@ export class KarlIsisServer {
         else if (global.debug) console.log("setSelectedModel: no socket available. are you running on x?");
     }
 
+    // tell UI to clear model and strength selection, called when the flow starts over
+    resetSelection() {
+
+        if (this.socket) this.socket.emit("resetSelection");
+        else if (global.debug) console.log("resetSelection: no socket available. are you running on x?");
+    }
+
     showScreen(screen: string) {
         
         // ignore socket commands if there's no socket, i.e. we're probably running on the console without x server
