@@ -211,24 +211,6 @@ export class OpenRouterCocktailBot {
     // build a chat request object from previous conversation, using the given model, e.g. openai/gpt-4o-mini
      createChatRequest(model: string): OpenAI.Chat.Completions.ChatCompletionCreateParamsNonStreaming  {
 
-        //openai.chat.completions.ChatRe 
-        
-        //OpenAI.Chat.Completions.ChatCompletionCreateParamsNonStreaming, options?: OpenAI.RequestOptions<Record<string, unknown> | Readable>
-
-        // const completion = await this.openAI.chat.completions.create({
-        //     model: "gpt-3.5-turbo-1106",
-        //     messages: []
-        // });
-
-        //OpenAI.Chat.Completions.ChatCompletionMessageParam[] measureMemory;
-
-        //let mmm: Array<OpenAI.Chat.ChatCompletionMessageParam> = [];
-
-        /*let msg: Array<OpenAI.Chat.ChatCompletionMessageParam> = [{
-            role: "user",
-            content: ""
-        }];*/
-
         if (global.debug) console.log(`OpenRouterCocktailBot '${this.name}' request: ${util.inspect(this.messages)}`);
 
         // basic request consists of the used model and the message from the past, i.e. a chat
@@ -363,62 +345,4 @@ export class OpenRouterCocktailBot {
             return CocktailRecipe.randomRecipe(strength != "none", 2, 4);
         }
     }
-
-    /*
-    async test() {
-
-        dotenv.config();	// move ENV variables from .env into NodeJS environment
-
-        // gracefully stop if OpenAI API key not provided and help developer fix it
-        if (process.env.OPENAI_API_KEY == undefined) {
-            console.log("OpenAI API key not defined. Please set OPENAI_API_KEY environment variable. Exiting.");
-            process.exit(1);
-        }
-
-        
-        console.log("Asking for cocktail...");
-        const completion = await openai.chat.completions.create({
-            model: "gpt-3.5-turbo-1106",
-            messages: [
-                { "role": "system", "content": karlIsisSystem },
-                { "role": "user", "content": "pour me a cocktail" },
-                { "role": "assistant", "content": `
-                {
-                  "ingredients": [
-                    {"ingredient": "vodka", "amount": 5},
-                    {"ingredient": "rum", "amount": 3},
-                    {"ingredient": "orange juice", "amount": 4},
-                    {"ingredient": "cherry juice", "amount": 3}
-                  ],
-                  "drinkSize": 15,
-                  "name": "Tropical Sunset"
-                }
-` },
-                { "role": "user", "content": "pour me a drink"},
-                { "role": "assistant", "content": `
-                {
-                    "ingredients": [
-                      {"ingredient": "gin", "amount": 4},
-                      {"ingredient": "bitter lemon", "amount": 3},
-                      {"ingredient": "tonic", "amount": 3}
-                    ],
-                    "drinkSize": 10,
-                    "name": "Gin Sparkler"
-                  }
-`},
-                { "role": "user", "content": "pour me a drink"}
-            ]
-        });
-
-        let result = completion?.choices[0].message.content;
-
-        console.log("Text result:");
-        console.log(result);
-
-        //let object = dirtyJson.parse(result);
-        //console.log("JSON result:");
-        //console.dir(object, { depth: null });
-    }
-
-    */
 }

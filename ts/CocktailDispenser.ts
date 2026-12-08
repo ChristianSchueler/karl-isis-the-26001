@@ -100,15 +100,11 @@ export class CocktailDispenser {
 
 	// testing proper function
 	// dispenses 10 x 20 ml = 0,2 l
-	// moves out, moves in
 	async test() {
 		
 		for (let index in this.pumps) {
 			await this.pumps[index].dispense(20);
 		}
-
-		//await this.arm.extend();
-		//await this.arm.retract();
 		
 		return;
 	}
@@ -149,21 +145,5 @@ export class CocktailDispenser {
 		const p = this.pumps[id];
 		if (p.isDispensing) p.stop();
 		else p.start();
-	}
-
-	async run() {
-		//console.log("Karl-Isis the 25001 run...");
-
-		//await this.pumps[0].stop();
-		//await sleep(3000);
- 
-		//await this.test();
-
-		//await this.pumps[0].dispense(1000)
-		
-		// process.exit(1);
-
-		//let r: CocktailRecipe = createRandomRecipe("random");
-		//console.log(r);
 	}
 }

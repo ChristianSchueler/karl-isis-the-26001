@@ -10,15 +10,9 @@ import { ICocktailRecipe } from './CocktailRecipe.js';
 import { AIModel } from './Config.js';
 
 export class KarlIsisServer {
-    // public onGameStarted?: () => void;                              // overwrite this to catch game won events
-    // public onGameCancelled?: () => void;                              // overwrite this to catch game won events
-    // public onGameWon?: () => void;                              // overwrite this to catch game won events
-    // public onSquatDown?: () => void;
-    // public onSquatUp?: () => void;
     public onModelSelected?: (modelKey: string) => void;          // overwrite this to catch model selection from UI
     public onBack?: () => void;                                     // overwrite this to catch back button from UI
     public onStrengthSelected?: (strength: string) => void;         // overwrite this to catch alcohol strength selection from UI
-    // squatBotConfig: SocketIOInterfaces.SquatBotConfig;          // config values ready from .env
 
     server: any;
     io: Server<SocketIOInterfaces.ClientToServerEvents, SocketIOInterfaces.ServerToClientEvents, SocketIOInterfaces.InterServerEvents, SocketIOInterfaces.SocketData>;
@@ -30,21 +24,6 @@ export class KarlIsisServer {
         this.models = models;
 
         console.log("Reading Karl-Isis config...");
-
-        // set config
-        // get config from .env file or ENV
-        // this.squatBotConfig = new SocketIOInterfaces.SquatBotConfig();
-        // if (process.env.targetSquats) this.squatBotConfig.targetSquats = parseInt(process.env.targetSquats);
-        // if (process.env.gameWinTimeout_s) this.squatBotConfig.gameWinTimeout_s = parseInt(process.env.gameWinTimeout_s);
-        // if (process.env.faceMinX) this.squatBotConfig.faceMinX = parseInt(process.env.faceMinX);
-        // if (process.env.faceMaxX) this.squatBotConfig.faceMaxX = parseInt(process.env.faceMaxX);
-        // if (process.env.gameStartTimeout_s) this.squatBotConfig.gameStartTimeout_s = parseInt(process.env.gameStartTimeout_s);
-        // if (process.env.topOffset_px) this.squatBotConfig.topOffset_px = parseInt(process.env.topOffset_px);
-        // if (process.env.bottomOffset_px) this.squatBotConfig.bottomOffset_px = parseInt(process.env.bottomOffset_px);
-        // if (process.env.gameLeftTimeout_s) this.squatBotConfig.gameLeftTimeout_s = parseInt(process.env.gameLeftTimeout_s);
-        // if (process.env.squatFactor) this.squatBotConfig.squatFactor = parseFloat(process.env.squatFactor);
-
-        // console.log("Ssquat bot config:", this.squatBotConfig);
 
         console.log("Creating web server...");
 
@@ -88,38 +67,6 @@ export class KarlIsisServer {
             console.log("socket.io connect");
 
             this.socket = socket;
-            // socket.on("gameStarted", () => {
-            //     console.log("socket: gameStarted");
-
-            //     if (this.onGameStarted) this.onGameStarted();       // execute event handler
-            // });
-
-            // socket.on("gameCancelled", () => {
-            //     console.log("socket: gameCancelled");
-
-            //     if (this.onGameCancelled) this.onGameCancelled();       // execute event handler
-            // });
-
-            // socket.on("gameWon", () => {
-            //     console.log("socket: gameWon");
-
-            //     if (this.onGameWon) this.onGameWon();       // execute event handler
-            // });
-
-            // socket.on("squatDown", () => {
-            //     console.log("socket: squatDown");
-
-            //     if (this.onSquatDown) this.onSquatDown();       // execute event handler
-            // });
-
-            // socket.on("squatUp", () => {
-            //     console.log("socket: squatUp");
-
-            //     if (this.onSquatUp) this.onSquatUp();       // execute event handler
-            // });
-
-            // post config values to app
-            // socket.emit("setConfig", this.squatBotConfig);
 
             // user selected an AI model in the UI
             socket.on("modelSelected", (modelKey: string) => {
