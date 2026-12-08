@@ -7,6 +7,7 @@ import { zodResponseFormat } from "openai/helpers/zod";
 import { z } from "zod";
 
 import { CocktailRecipe, ICocktailRecipe } from "./CocktailRecipe.js";
+import { IngredientConfig } from "./Config.js";
 
 // which kind of requests are being used and which response format, e.g. JSON or comma separated lists
 export enum AISystem { JsonResult, ListResult, PreventAlcoholicGpt, ChatGpt2024, StructuredOutput2024, KarlIsis26001 }
@@ -158,24 +159,26 @@ const AICocktailRecipe = z.object({
  */
 export class OpenRouterCocktailBot {
     name: string = "";			                    // unique name, used for writing files to disk
-    ingredients: string[];                          // oredred list of ingredients
+    ingredients: string[];                          // oredred list of ingredient names, from drinkRepository
+    drinkRepository: IngredientConfig[];            // ordered ingredients with details, used for random fallback recipes
     system: string = "You are a cocktail bot.";     // describes the cocktail bot, 'system' field of chatgpt
     openRouter: OpenAI;                             // manages OpenRouter requests (OpenAI compatible client)
     messages: Array<OpenAI.Chat.ChatCompletionMessageParam> = [];                        // holds the conversion messages and roles, see chatgpt
     aiSystem: AISystem;                             //
 	
-    constructor(name: string, ingredients: string[], aiSystem: AISystem, openRouterConfig: OpenRouterConfig) {
+    constructor(name: string, drinkRepository: IngredientConfig[], aiSystem: AISystem, openRouterConfig: OpenRouterConfig) {
 
         console.log(`OpenRouterCocktailBot '${name}' constructing...`);
 
         this.aiSystem = aiSystem;
         this.name = name;
-        this.ingredients = ingredients;
+        this.drinkRepository = drinkRepository;
+        this.ingredients = drinkRepository.map((drink) => drink.name);
         switch (this.aiSystem) {
             case AISystem.JsonResult: this.system = cocktailPrompt; break;
             case AISystem.ListResult: 
                 this.system = karlIsisSystem;
-                const ingredientsString = ingredients.join(", ");
+                const ingredientsString = this.ingredients.join(", ");
                 this.system.replace("%INGREDIENTS%", ingredientsString);
                 break;
             case AISystem.PreventAlcoholicGpt: this.system = karlIsisSystem2; break;
@@ -342,7 +345,7 @@ export class OpenRouterCocktailBot {
             }
 
             console.log(`OpenRouterCocktailBot '${this.name}' error during OpenRouter request: ${err}. We'll pour you a random drink instead, respecting alcohol strength.`);
-            return CocktailRecipe.randomRecipe(strength != "none", 2, 4);
+            return CocktailRecipe.randomRecipe(this.drinkRepository, strength);
         }
     }
 }

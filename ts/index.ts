@@ -93,7 +93,7 @@ async function AICocktail(server: KarlIsisServer, cocktailDispenser: CocktailDis
 		console.log(recipe.toString(cocktailDispenser));
 		if (!recipe.isValid()) {
 			console.log("error, invalid recipe, maybe wrong formatting by the AI model. I'll get you a random cocktail, respecting alcohol strength");
-			recipe = CocktailRecipe.randomRecipe(strength != "none", 2, 4);
+			recipe = CocktailRecipe.randomRecipe(cocktailDispenser.drinkRepository, strength);
 		}
 
 		// send recipe to UI
@@ -139,7 +139,7 @@ async function RandomCocktail(alcohol: boolean, server: KarlIsisServer, cocktail
 		// move to random cocktail waiting screen
 		server.showScreen("screen3a");
 
-		const result = [await sleep(aiQueryDuration_ms), await CocktailRecipe.randomRecipe(alcohol)];		// with or without alcohol
+		const result = [await sleep(aiQueryDuration_ms), await CocktailRecipe.randomRecipe(cocktailDispenser.drinkRepository, alcohol ? "regular" : "none")];		// with or without alcohol
 		recipe = result[1] as CocktailRecipe;
 
 		console.log(recipe.toString(cocktailDispenser));
@@ -215,10 +215,9 @@ async function main() {
 
 	// set up dispenser hardware (before the server, UI events need it)
 	let cocktailDispenser = new CocktailDispenser(config.dispenser.switchTimeout_ms, config.dispenser.maxParallelPumps, config.drinkRepository);
-	const ingredients = cocktailDispenser.getIngredientList();
  
 	// set up OpenRouter cocktail recipe generator
-	let bot = new OpenRouterCocktailBot.OpenRouterCocktailBot("alcohol", ingredients, aiSystem, { 
+	let bot = new OpenRouterCocktailBot.OpenRouterCocktailBot("alcohol", cocktailDispenser.drinkRepository, aiSystem, { 
 		apiKey: process.env.OPENROUTER_API_KEY
 	});
 

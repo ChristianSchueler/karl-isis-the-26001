@@ -62,7 +62,7 @@ socket.on("showScreen", ( screen: string) => {
 /** @class Application */
 export class Application {
   socket: Socket<SocketIOInterfaces.ServerToClientEvents, SocketIOInterfaces.ClientToServerEvents>;
-  recipe: ICocktailRecipe = CocktailRecipe.randomRecipe();
+  recipe: ICocktailRecipe = new CocktailRecipe([], "");      // placeholder until the server sends a recipe
 
   constructor(socket: Socket<
     SocketIOInterfaces.ServerToClientEvents, 

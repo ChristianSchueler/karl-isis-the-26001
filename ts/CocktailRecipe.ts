@@ -1,6 +1,8 @@
 // Karl-Isis the 26001 Cocktail Mixing Bot (c) 2022-2026 by Christian Schüler, christianschueler.at
 
 import { CocktailDispenser } from "./CocktailDispenser.js";
+import type { IngredientConfig } from "./Config.js";		// type only: the UI imports this file, Config.ts uses fs
+import type { AlcoholStrength } from "./OpenRouterCocktailBot.js";	// type only: avoid circular import
 
 export interface ICocktailRecipe {
     ingredients: number[];      // a list of amounts of all ingredients in cl, ordered (!)
@@ -52,48 +54,59 @@ export class CocktailRecipe implements ICocktailRecipe {
         console.log("Drink normalized");
     }
 
-    // return a random recipe
-    // minAlc and maxAlc: range of amount of alcohol in drink
-    static randomRecipe(alcohol: boolean = true, minAlc?: number, maxAlc?: number): CocktailRecipe {
-        console.log(`OpenRouterCocktailBot creating random cocktail...`);
+    // return a random recipe, built from the given drink repository (order = recipe order)
+    // strength: one random alcoholic ingredient, regular 1-2 cl, strong 3-4 cl. 
+    // none: a random non-alcoholic ingredient (2-4 cl) takes its place
+    // the alcohol amount stays as selected, only the non-alcoholic ingredients are scaled to the drink size
+    static randomRecipe(drinkRepository: IngredientConfig[], strength: AlcoholStrength = "regular"): CocktailRecipe {
+        console.log(`OpenRouterCocktailBot creating random cocktail, strength '${strength}'...`);
 
-        minAlc ??= 2;
-        maxAlc ??= 4;
+        let alcohol = strength != "none";
+        const [minAlc, maxAlc] = strength == "strong" ? [3, 4] : strength == "regular" ? [1, 2] : [2, 4];
 
-        let amounts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        const amounts: number[] = drinkRepository.map(() => 0);
 
-        // either use alcohol or water
-        if (alcohol) {
-            let alcoholIndex = getRandomIntInclusive(0, 3);             // single alcohol selection
-            let alcoholAmount = getRandomIntInclusive(minAlc, maxAlc);  // limit alcoholo
-            amounts[alcoholIndex] = alcoholAmount;
+        // indices of alcoholic and non-alcoholic ingredients
+        const alcoholIndices: number[] = [];
+        const nonAlcoholIndices: number[] = [];
+        drinkRepository.forEach((drink, index) => (drink.isAlcohol ? alcoholIndices : nonAlcoholIndices).push(index));
+
+        if (alcohol && alcoholIndices.length == 0) {
+            console.log("No alcoholic ingredient available, creating a non-alcoholic cocktail instead.");
+            alcohol = false;
         }
-        else {  // alcohol-free cocktail replace alcohol with water
-            let waterAmount = getRandomIntInclusive(minAlc, maxAlc);    // limit water
-            amounts[11] = waterAmount;      // currently, water is always P12 (index 11)
+
+        // either use alcohol or a random non-alcoholic ingredient as replacement
+        const baseIndices = alcohol ? alcoholIndices : nonAlcoholIndices;
+        if (baseIndices.length > 0) {
+            const baseIndex = baseIndices[getRandomIntInclusive(0, baseIndices.length - 1)];    // single base selection
+            amounts[baseIndex] = getRandomIntInclusive(minAlc, maxAlc);                          // limit alcohol (or replacement)
         }
 
-        let minIngredients = 1;
-        let maxIngredients = 11;
-        let juiceCount = getRandomIntInclusive(1, 7);               // 1 to 8 more ingredients
-        for (let i=1; i<=juiceCount; i++) {
+        // 1 to 7 more non-alcoholic ingredients, all different, but never more than available
+        const juiceCount = Math.min(getRandomIntInclusive(1, 7), nonAlcoholIndices.length);
+        const shuffled = [...nonAlcoholIndices];
+        for (let i = shuffled.length - 1; i > 0; i--) {                  // Fisher-Yates shuffle
+            const j = getRandomIntInclusive(0, i);
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        for (const juiceIndex of shuffled.slice(0, juiceCount)) {
+            amounts[juiceIndex] += getRandomIntInclusive(1, 2) * 2;      // 2 or 4 cl. increase, since it may be the replacement already
+        }
 
-            // search for unused ingredient
-            let juiceIndex = 0;
-            do {
-                juiceIndex = getRandomIntInclusive(4, 11);
-            } while (amounts[juiceIndex] > 0); 
-
-            let juiceAmount = 0;
-            if (juiceIndex == 10) juiceAmount = 0.5;                  // limit orange sirup
-            else juiceAmount = getRandomIntInclusive(1, 2) * 2;        // 2 or 4 cl
-
-            amounts[juiceIndex] += juiceAmount;         // increase, since we may add more water
+        // drink size 10-20 cl: scale only the non-alcoholic ingredients, the alcohol amount stays
+        const alcoholSize = amounts.reduce((sum, amount, index) => sum + (drinkRepository[index].isAlcohol ? amount : 0), 0);
+        const juiceSize = amounts.reduce((sum, amount, index) => sum + (drinkRepository[index].isAlcohol ? 0 : amount), 0);
+        if (juiceSize > 0) {
+            const targetSize = Math.min(Math.max(alcoholSize + juiceSize, 10), 20);
+            const scaleFactor = (targetSize - alcoholSize) / juiceSize;
+            for (const index of nonAlcoholIndices) amounts[index] *= scaleFactor;
         }
 
         let name = alcohol ? "random cocktail" : "non-alcoholic cocktail";
         let recipe = new CocktailRecipe(amounts, name);
-        recipe.normalize(10, 20);
+
+        if (recipe.size() == 0) console.log("No suitable ingredients for a random cocktail, returning an empty recipe.");
         return recipe;
     }
 
