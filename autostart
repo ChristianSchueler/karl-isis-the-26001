@@ -1,3 +1,0 @@
-# /bin/bash -ic "$HOME/karl-isis-the-26001/deploy/karl-isis-startui.sh" >> "$HOME/start-karl-isis.log" 2>&1 &
-lxterminal --title="Karl-Isis 26001" -e "/bin/bash -ic '$HOME/karl-isis-the-26001/deploy/karl-isis-startui.sh; exec /bin/bash'" &
-
