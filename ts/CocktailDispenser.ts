@@ -103,7 +103,7 @@ export class CocktailDispenser {
         let amounts: number[] = [];
 
         // collect all necessary pumps
-        for (let index=0; index<12; index++) {
+        for (let index=0; index<this.pumps.length; index++) {
             let amount = recipe.ingredients[index];
             if (amount > 0) { 
 				let pump = this.pumps[index];
