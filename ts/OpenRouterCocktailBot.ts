@@ -19,9 +19,8 @@ export const alcoholStrengths: AlcoholStrength[] = ["none", "regular", "strong"]
 // how the strength is phrased in the request, see karlIsisSystem2026
 const alcoholStrengthText: Record<AlcoholStrength, string> = { none: "no alcohol", regular: "regular", strong: "strong" };
 
-// current ingredients:
-// vodka, gin, rum, blue curacao, ananas juice, cherry juice, orange juice, bitter lemon, tonic water, herbal lemonade, bitter orange sirup, soda
-// TODO: this should come from the pump definitions and inserted int the prompt automagically
+// ingredients are no longer hardcoded in the 2026 prompt: they come from the drinkRepository in config.json,
+// see buildSystemPrompt() and the %PLACEHOLDERS% in karlIsisSystem2026
 
 // original testing
 // - a list of whole numbers separated by a single space character
@@ -128,16 +127,49 @@ You are a cocktail mixing robot, you are able to invent and pour cocktails.
 Ingredients are measured in cl. A cocktail recipe should measure a minimum of 6 cl and a maximum of 16 cl.
 Be creative, create recipes which never existed before. Don't output the same cocktail recipe twice.
 When I ask you to "pour me a cocktail (no alcohol|regular|strong)", you perform the following steps:
-First, only if regular or strong, select 1 or more alcoholic ingredients exclusively from the following list: vodka, gin, rum, blue curacao.
+First, only if regular or strong, select 1 or more alcoholic ingredients exclusively from the following list: %ALCOHOLIC%.
 If regular select the sum of all alcoholic ingredients to be 2 cl. If strong select the sum of all alcoholic ingredients to be 4 cl.
-Second, select two to eight non-alcoholic ingredients exclusively from the following list: ananas juice, cherry juice, orange juice, bitter lemon, tonic water, herbal lemonade, bitter orange sirup, soda.
+Second, select %MIN_NON_ALCOHOLIC% to %MAX_NON_ALCOHOLIC% non-alcoholic ingredients exclusively from the following list: %NON_ALCOHOLIC%.
 Select the sum of all non-alcoholic ingredients to be between 2 cl and 16 cl.
 Third, select a fancy cocktail name, preferably a nerdy wordplay with cocktails, robots, technology, coding, AI and geek stuff. Adult language and NSFW are ok. Don't output the same cocktail name twice. You are allowed to invent new words.
-Format your response as JSON. Return an array with 12 elements as numbers. The order of the ingredients in the array is: vodka, gin, rum, blue curacao, ananas juice, cherry juice, orange juice, bitter lemon, tonic water, herbal lemonade, bitter orange sirup, soda.
-This means as example: for 2 cl of vodka and 4 cl of orange juice return: 2, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0.
+Format your response as JSON. Return an array with %COUNT% elements as numbers. The order of the ingredients in the array is: %ORDER%.
+This means as example: %EXAMPLE%.
 Label the array of ingredients as "ingredients".
 Add an extra field on the JSON object for the cocktail name (labeled "name") containing the cocktail name.
 `
+
+// fills the %PLACEHOLDERS% of a prompt template from the drink repository, so the prompt always matches the pumps.
+// never throws: an odd repository (e.g. no alcohol) just gives an odd prompt, the art installation keeps running
+export function buildSystemPrompt(template: string, drinkRepository: IngredientConfig[]): string {
+
+    const names = drinkRepository.map((drink) => drink.name);
+    const alcoholic = drinkRepository.filter((drink) => drink.isAlcohol).map((drink) => drink.name);
+    const nonAlcoholic = drinkRepository.filter((drink) => !drink.isAlcohol).map((drink) => drink.name);
+
+    // example: 2 cl of the first alcoholic and 4 cl of the first non-alcoholic ingredient, everything else 0
+    const exampleAmounts = drinkRepository.map(() => 0);
+    const exampleParts: string[] = [];
+    const firstAlcohol = drinkRepository.findIndex((drink) => drink.isAlcohol);
+    const firstNonAlcohol = drinkRepository.findIndex((drink) => !drink.isAlcohol);
+    if (firstAlcohol >= 0) { exampleAmounts[firstAlcohol] = 2; exampleParts.push(`2 cl of ${names[firstAlcohol]}`); }
+    if (firstNonAlcohol >= 0) { exampleAmounts[firstNonAlcohol] = 4; exampleParts.push(`4 cl of ${names[firstNonAlcohol]}`); }
+    const example = `for ${exampleParts.join(" and ")} return: ${exampleAmounts.join(", ")}`;
+
+    const placeholders: Record<string, string> = {
+        "%ALCOHOLIC%": alcoholic.join(", "),
+        "%NON_ALCOHOLIC%": nonAlcoholic.join(", "),
+        "%MIN_NON_ALCOHOLIC%": String(Math.min(2, nonAlcoholic.length)),
+        "%MAX_NON_ALCOHOLIC%": String(Math.min(8, nonAlcoholic.length)),
+        "%COUNT%": String(drinkRepository.length),
+        "%ORDER%": names.join(", "),
+        "%EXAMPLE%": example,
+    };
+
+    let result = template;
+    for (const [placeholder, value] of Object.entries(placeholders)) result = result.replaceAll(placeholder, value);
+    return result;
+}
+
 
 // OpenRouter API endpoint, OpenAI compatible, thus we can use the openai package
 const openRouterBaseURL = "https://openrouter.ai/api/v1";
@@ -176,16 +208,14 @@ export class OpenRouterCocktailBot {
         this.ingredients = drinkRepository.map((drink) => drink.name);
         switch (this.aiSystem) {
             case AISystem.JsonResult: this.system = cocktailPrompt; break;
-            case AISystem.ListResult: 
-                this.system = karlIsisSystem;
-                const ingredientsString = this.ingredients.join(", ");
-                this.system.replace("%INGREDIENTS%", ingredientsString);
-                break;
+            case AISystem.ListResult: this.system = karlIsisSystem; break;
             case AISystem.PreventAlcoholicGpt: this.system = karlIsisSystem2; break;
             case AISystem.ChatGpt2024: this.system = karlIsisSystem2024; break;
             case AISystem.StructuredOutput2024: this.system = karlIsisSystemStructuredOutput2024; break;
-            case AISystem.KarlIsis26001: this.system = karlIsisSystem2026; break;
+            case AISystem.KarlIsis26001: this.system = buildSystemPrompt(karlIsisSystem2026, drinkRepository); break;
         }
+
+        console.log(`OpenRouterCocktailBot '${name}' system prompt:\n${this.system}`);
 
         // initialize the system description
         this.reset();
@@ -323,8 +353,13 @@ export class OpenRouterCocktailBot {
 
                 // both using the same structured output format
                 case AISystem.StructuredOutput2024:
-                case AISystem.KarlIsis26001:
-                    return new CocktailRecipe(parsedRecipe.ingredients, parsedRecipe.name);
+                case AISystem.KarlIsis26001: {
+                    // the AI may return too few or too many amounts: fit them to the pumps instead of failing
+                    const amounts = Array.isArray(parsedRecipe?.ingredients) ? parsedRecipe.ingredients : [];
+                    const recipe = new CocktailRecipe(amounts, parsedRecipe?.name ?? "");
+                    recipe.fit(this.drinkRepository.length);
+                    return recipe;
+                }
                     break;
 
                 default: return new CocktailRecipe([], "");

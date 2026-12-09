@@ -31,6 +31,19 @@ export class CocktailRecipe implements ICocktailRecipe {
         return drinkSize;
     }
 
+    // make the recipe fit the drink repository: exactly count amounts, one per pump (e.g. after an AI reply).
+    // pads missing amounts with 0, cuts extra ones, sets anything that is not a usable amount (NaN, negative, not a number) to 0
+    fit(count: number) {
+        const original = this.ingredients;
+        const fitted: number[] = [];
+        for (let i = 0; i < count; i++) {
+            const amount = Number(original[i]);
+            fitted.push(Number.isFinite(amount) && amount > 0 ? amount : 0);
+        }
+        if (original.length != count) console.log(`Recipe '${this.name}' has ${original.length} amounts, expected ${count}. Fitted to:`, fitted);
+        this.ingredients = fitted;
+    }
+
     // change the recipe, such that it contains at least min amount and at max max amount cl
     normalize(minAmount: number, maxAmount: number) {
         console.log("Normalizing drink...");
