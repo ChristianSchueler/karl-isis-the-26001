@@ -2,6 +2,6 @@
 Type=Application
 Name=Karl-Isis 26001
 Exec=/home/karl-isis/karl-isis-the-26001/deploy/karl-isis-startui.sh
-Icon=utilities-terminal
+Icon=/home/karl-isis/karl-isis-the-26001/ui/assets/karl-isis-26001-logo.png
 Terminal=false
 StartupNotify=false
