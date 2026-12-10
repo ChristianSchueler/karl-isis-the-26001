@@ -10,18 +10,18 @@
 		"maxParallelPumps": 3
 	},
 	"drinkRepository": [
-		{ "name": "vodka", "isAlcohol": true, "pumpNumber": 1, "flow_ml_min": 109 },
-		{ "name": "tequila", "isAlcohol": true, "pumpNumber": 2, "flow_ml_min": 109 },
-		{ "name": "whisky", "isAlcohol": true, "pumpNumber": 3, "flow_ml_min": 109 },
-		{ "name": "aperol", "isAlcohol": true, "pumpNumber": 4, "flow_ml_min": 109 },
-		{ "name": "blue curacao", "isAlcohol": true, "pumpNumber": 5, "flow_ml_min": 109 },
-		{ "name": "orange juice", "isAlcohol": false, "pumpNumber": 6, "flow_ml_min": 109 },
-		{ "name": "pineapple juice", "isAlcohol": false, "pumpNumber": 7, "flow_ml_min": 109 },
-		{ "name": "cranberry juice", "isAlcohol": false, "pumpNumber": 8, "flow_ml_min": 109 },
-		{ "name": "lime juice", "isAlcohol": false, "pumpNumber": 9, "flow_ml_min": 109 },
-		{ "name": "tonic water", "isAlcohol": false, "pumpNumber": 10, "flow_ml_min": 109 },
-		{ "name": "cola", "isAlcohol": false, "pumpNumber": 11, "flow_ml_min": 109 },
-		{ "name": "soda", "isAlcohol": false, "pumpNumber": 12, "flow_ml_min": 109 }
+		{ "name": "vodka", "isAlcohol": true, "pumpNumber": 1, "flow_ml_min": 92 },
+		{ "name": "tequila", "isAlcohol": true, "pumpNumber": 2, "flow_ml_min": 102 },
+		{ "name": "whisky", "isAlcohol": true, "pumpNumber": 3, "flow_ml_min": 90 },
+		{ "name": "aperol", "isAlcohol": true, "pumpNumber": 4, "flow_ml_min": 99 },
+		{ "name": "blue curacao", "isAlcohol": true, "pumpNumber": 5, "flow_ml_min": 98 },
+		{ "name": "orange juice", "isAlcohol": false, "pumpNumber": 6, "flow_ml_min": 110 },
+		{ "name": "pineapple juice", "isAlcohol": false, "pumpNumber": 7, "flow_ml_min": 114 },
+		{ "name": "cranberry juice", "isAlcohol": false, "pumpNumber": 8, "flow_ml_min": 80 },
+		{ "name": "lime juice", "isAlcohol": false, "pumpNumber": 9, "flow_ml_min": 124 },
+		{ "name": "tonic water", "isAlcohol": false, "pumpNumber": 10, "flow_ml_min": 91 },
+		{ "name": "cola", "isAlcohol": false, "pumpNumber": 11, "flow_ml_min": 82 },
+		{ "name": "soda", "isAlcohol": false, "pumpNumber": 12, "flow_ml_min": 81 }
 	],
 	"ai": {
 		"model": "openai/gpt-4o-mini",
