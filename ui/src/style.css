@@ -236,7 +236,40 @@ html, body {
 	opacity: 0.35;
 }
 
+/* screen2 continue button: cup reminder with cup icon, wider for the longer text */
+.content .choice-screen .cup-button {
+	width: 560px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 16px;
+}
+
+/* the cup icon is white: black on the greenyellow button */
+.content .choice-screen .cup-button .cup-icon {
+	height: 72px;
+	filter: brightness(0);
+}
+
 /* ----- screen 3 + 3a ----- */
+
+/* cup reminder below the main text, while the AI (or chance) decides */
+.content .screen3 .cup-hint, .content .screen3a .cup-hint {
+	position: absolute;
+	top: 74%;
+	left: 35%;
+	margin: 0;
+	display: flex;
+	align-items: center;
+	gap: 24px;
+	color: greenyellow;
+	font-size: 64px;
+	font-weight: bold;
+}
+
+.content .screen3 .cup-hint .cup-icon, .content .screen3a .cup-hint .cup-icon {
+	height: 110px;
+}
 .content .screen3 {
 	height: 100%;
 }
