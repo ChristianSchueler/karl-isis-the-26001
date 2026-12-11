@@ -204,6 +204,43 @@ export class Application {
     for (const radio of radios) radio.checked = false;
   }
 
+  // optional improvement: shrink a long cocktail name so it stays on one line and does not run into the recipe.
+  // only inline styles are touched: removing them (or the script failing) gives the plain CSS layout as before
+  fitCocktailName(screenDoc: Element) {
+    const name = screenDoc.querySelector<HTMLElement>(".cocktail-name");
+    if (!name) return;      // screen without cocktail name
+
+    try {
+      name.style.fontSize = "";       // start from the CSS size
+      name.style.marginTop = "";
+      name.style.whiteSpace = "nowrap";
+
+      const margin_px = 40;
+      const available_px = (name.offsetParent as HTMLElement).clientWidth - name.offsetLeft - margin_px;
+      const width_px = name.scrollWidth;
+
+      if (available_px > 0 && width_px > available_px) {
+        const minScale = 0.4;      // below that: allow line breaks again, as before, but smaller
+        const scale = available_px / width_px;
+        const fontSize_px = parseFloat(getComputedStyle(name).fontSize);
+        const bottom_px = name.offsetTop + name.offsetHeight;
+
+        name.style.fontSize = Math.floor(fontSize_px * Math.max(scale, minScale)) + "px";
+        if (scale < minScale) name.style.whiteSpace = "";
+
+        // smaller text would move up into the line above: keep the bottom of the name where it was, close to the recipe
+        const marginTop_px = parseFloat(getComputedStyle(name).marginTop);
+        name.style.marginTop = (marginTop_px + bottom_px - (name.offsetTop + name.offsetHeight)) + "px";
+      }
+    }
+    catch (err) {
+      console.log("Karl-Isis: fitting cocktail name failed, keeping the CSS layout:", err);
+      name.style.fontSize = "";
+      name.style.marginTop = "";
+      name.style.whiteSpace = "";
+    }
+  }
+
   showScreen(screen: string) {
     console.log("Showing screen '" + screen + "'...");
 
@@ -213,6 +250,9 @@ export class Application {
     // make new screen visible first
     screenDoc.classList.remove("invisible");
     screenDoc.classList.add("visible");
+
+    // long cocktail names: shrink to one line. only measurable now that the screen is visible
+    this.fitCocktailName(screenDoc);
 
     gsap.set(screenDoc, { zIndex: 1000 });
     gsap.set(allScreens, { zIndex: 0 });
