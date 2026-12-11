@@ -330,6 +330,24 @@ html, body {
 	text-align: left;
 }
 
+/* signature below the decree, right aligned like under a document */
+.content .screen5 .decree-line .signature {
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 12px;
+	margin-top: -6px;
+	font-size: 36px;
+	font-style: italic;
+	font-weight: normal;
+	color: rgb(210, 210, 210);
+	white-space: nowrap;
+}
+
+.content .screen5 .decree-line .creator-logo {
+	height: 44px;
+}
+
 .content .screen5 .cocktail-name, .content .screen4 .cocktail-name {
 	position: absolute;
 	top: 20%;
