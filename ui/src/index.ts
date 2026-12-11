@@ -66,7 +66,7 @@ socket.on("showScreen", ( screen: string) => {
 export class Application {
   socket: Socket<SocketIOInterfaces.ServerToClientEvents, SocketIOInterfaces.ClientToServerEvents>;
   recipe: ICocktailRecipe = new CocktailRecipe([], "");      // placeholder until the server sends a recipe
-  defaultCreator: { logo: string, name: string };           // screen5 "made by" default from index.html: chance
+  defaultCreator: string;                                    // screen5 signature default from index.html: chance
 
   constructor(socket: Socket<
     SocketIOInterfaces.ServerToClientEvents, 
@@ -79,10 +79,7 @@ export class Application {
     new ScaleToFitWindow("#screen"); 
 
     // remember the creator default from index.html (chance), to restore it later
-    this.defaultCreator = {
-      logo: document.querySelector<HTMLImageElement>(".content .screen5 .creator-logo")!.getAttribute("src") ?? "",
-      name: document.querySelector(".content .screen5 .creator-name")!.textContent ?? "",
-    };
+    this.defaultCreator = document.querySelector(".content .screen5 .creator-name")!.textContent ?? "";
 
     this.installContinueButtons();
   }
@@ -182,18 +179,17 @@ export class Application {
 
     document.querySelector(".content .screen3 .selected-model-name")!.textContent = model.name;
 
-    this.setCreator(model.logo, model.name);
+    this.setCreator(model.name);
   }
 
   // who made the cocktail, shown on screen5
-  setCreator(logo: string, name: string) {
-    document.querySelector<HTMLImageElement>(".content .screen5 .creator-logo")!.src = logo;
+  setCreator(name: string) {
     document.querySelector(".content .screen5 .creator-name")!.textContent = name;
   }
 
   // back to the default from index.html: chance
   resetCreator() {
-    this.setCreator(this.defaultCreator.logo, this.defaultCreator.name);
+    this.setCreator(this.defaultCreator);
   }
 
   // clear model and strength selection (radio buttons on screen1 and screen2)

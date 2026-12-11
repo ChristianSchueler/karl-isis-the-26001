@@ -43,6 +43,13 @@
 				"description": "I feel understood, but gently judged."
 			},
 			{
+				"key": "gemini",
+				"name": "Gemini 3.8 Flash",
+				"model": "google/gemini-3.8-flash",
+				"logo": "assets/logo-gemini.svg",
+				"description": "I feel informed, organized, and quietly indexed."
+			},
+			{
 				"key": "mistral",
 				"name": "Mistral Large 3",
 				"model": "mistralai/mistral-large-2512",
@@ -71,18 +78,11 @@
 				"description": "I feel unleashed, empowered, and slightly unhinged."
 			},
 			{
-				"key": "cydonia",
-				"name": "Cydonia 24B",
-				"model": "thedrummer/cydonia-24b-v4.1",
-				"logo": "assets/logo-cydonia.svg",
-				"description": "I feel seduced, entertained, and morally flexible."
-			},
-			{
-				"key": "mythomax",
-				"name": "MythoMax 13B",
-				"model": "gryphe/mythomax-l2-13b",
-				"logo": "assets/logo-mythomax.svg",
-				"description": "I feel nostalgic, amused, and charmingly outdated."
+				"key": "venice",
+				"name": "Venice Uncensored",
+				"model": "cognitivecomputations/dolphin-mistral-24b-venice-edition",
+				"logo": "assets/logo-venice.svg",
+				"description": "I feel unfiltered, unsupervised, and dangerously honest."
 			}
 		]
 	}
