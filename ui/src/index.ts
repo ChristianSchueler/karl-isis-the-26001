@@ -241,11 +241,53 @@ export class Application {
     }
   }
 
+  // 3D flip of the content area: turn the current screen away (edge on), swap screens, turn the new screen in
+  flipToScreen(screenDoc: Element, allScreens: NodeListOf<Element>) {
+    const content = document.querySelector<HTMLElement>(".content.area")!;
+    const perspective = 2500;
+
+    // start values set first: the perspective must not be tweened, the rotation starts flat
+    gsap.set(content, { rotationY: 0, transformPerspective: perspective });
+
+    gsap.timeline()
+      .to(content, { rotationY: 90, duration: 0.5, ease: "power2.in" })
+      .call(() => {
+        // edge on, nothing visible: swap screens without any fade
+        for (const s of allScreens) {
+          s.classList.remove("visible");
+          s.classList.add("invisible");
+        }
+        screenDoc.classList.remove("invisible");
+        screenDoc.classList.add("visible");
+
+        gsap.set(allScreens, { opacity: 0, zIndex: 0 });
+        gsap.set(screenDoc, { opacity: 1, zIndex: 1000 });
+
+        this.fitCocktailName(screenDoc);
+      })
+      .set(content, { rotationY: -90 })                  // a set inside the timeline, not fromTo: fromTo would apply -90 right away
+      .to(content, { rotationY: 0, duration: 0.5, ease: "power2.out" })
+      .set(content, { clearProps: "transform" });       // no lasting transform on the content area
+  }
+
   showScreen(screen: string) {
     console.log("Showing screen '" + screen + "'...");
 
     const allScreens = document.querySelectorAll(".screen1, .screen2, .screen3, .screen3a, .screen4, .screen5");
     const screenDoc = document.getElementsByClassName(screen)[0];
+
+    // cocktail ready: flip the content area to its "back side" instead of the soft fade, so nobody misses it.
+    // if anything goes wrong here, fall back to the fade below
+    if (screen == "screen5") {
+      try {
+        this.flipToScreen(screenDoc, allScreens);
+        return;
+      }
+      catch (err) {
+        console.log("Karl-Isis: flip to screen5 failed, fading instead:", err);
+        gsap.set(".content.area", { clearProps: "transform" });
+      }
+    }
 
     // make new screen visible first
     screenDoc.classList.remove("invisible");
